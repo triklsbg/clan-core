@@ -20,12 +20,16 @@ from clan_lib.errors import ClanError  # Assuming these are available
 from clan_lib.nix import nix_shell
 from clan_lib.ssh.host_key import HostKeyCheck, hostkey_to_ssh_opts
 from clan_lib.ssh.parse import parse_ssh_uri
+from clan_lib.ssh.password_prompt import get_password_command
 from clan_lib.ssh.sudo_askpass_proxy import SudoAskpassProxy
 
 cmdlog = logging.getLogger(__name__)
 
 # Seconds until a message is printed when _run produces no output.
 NO_OUTPUT_TIMEOUT = 20
+
+# Path to the SSH_ASKPASS script (direct path to the script)
+SSH_ASKPASS_PATH = str(Path(__file__).parent / "ssh_askpass")
 
 
 @dataclass(frozen=True)
@@ -183,27 +187,8 @@ class Remote:
             yield self
             return
 
-        if (
-            os.environ.get("DISPLAY")
-            or os.environ.get("WAYLAND_DISPLAY")
-            or sys.platform == "darwin"
-        ):
-            command = ["zenity", "--password", "--title", "%title%"]
-            dependencies = ["zenity"]
-        else:
-            command = [
-                "dialog",
-                "--stdout",
-                "--insecure",
-                "--title",
-                "%title%",
-                "--passwordbox",
-                "",
-                "10",
-                "50",
-            ]
-            dependencies = ["dialog"]
-        proxy = SudoAskpassProxy(self, nix_shell(dependencies, command))
+        cmd = get_password_command(title="%title%", message="")
+        proxy = SudoAskpassProxy(self, cmd)
         try:
             askpass_path = proxy.run()
             yield Remote(
@@ -242,6 +227,12 @@ class Remote:
             extra_env = {}
         if opts is None:
             opts = RunOpts()
+
+        if not self.password:
+            # Set up environment for SSH_ASKPASS if we don't have a password
+            opts.env = opts.env or os.environ.copy()
+            opts.env["SSH_ASKPASS"] = SSH_ASKPASS_PATH
+            opts.env["SSH_ASKPASS_REQUIRE"] = "force"
 
         sudo = []
         if self._askpass_path is not None:
@@ -306,11 +297,14 @@ class Remote:
         env: dict[str, str] | None = None,
         control_master: bool = True,
     ) -> dict[str, str]:
+        """Return environment variables for nix commands that use SSH."""
         if env is None:
             env = {}
-        env["NIX_SSHOPTS"] = " ".join(
-            self.ssh_cmd_opts(control_master=control_master)  # Renamed
-        )
+        env["NIX_SSHOPTS"] = " ".join(self.ssh_cmd_opts(control_master=control_master))
+        # Set SSH_ASKPASS environment variable if not using password directly
+        if not self.password:
+            env["SSH_ASKPASS"] = SSH_ASKPASS_PATH
+            env["SSH_ASKPASS_REQUIRE"] = "force"
         return env
 
     def ssh_cmd_opts(
@@ -360,6 +354,8 @@ class Remote:
     ) -> list[str]:
         packages = []
         password_args = []
+
+        # If we have a password, use sshpass for direct entry
         if self.password:
             packages.append("sshpass")
             password_args = ["sshpass", "-p", self.password]
@@ -419,8 +415,16 @@ class Remote:
                 raise ClanError(msg)
 
     def interactive_ssh(self) -> None:
+        """Run an interactive SSH session to the remote host."""
         cmd_list = self.ssh_cmd(tty=True, control_master=False)
-        res = subprocess.run(cmd_list, check=False)
+
+        # Set SSH_ASKPASS environment variable if no password is provided
+        env = os.environ.copy()
+        if not self.password:
+            env["SSH_ASKPASS"] = SSH_ASKPASS_PATH
+            env["SSH_ASKPASS_REQUIRE"] = "force"
+
+        res = subprocess.run(cmd_list, check=False, env=env)
 
         self.check_sshpass_errorcode(res)
 
