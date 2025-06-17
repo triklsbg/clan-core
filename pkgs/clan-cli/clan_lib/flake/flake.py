@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 from typing import Any
 
 from clan_lib.errors import ClanError
+from clan_lib.nix import nix_config
 
 log = logging.getLogger(__name__)
 
@@ -319,9 +320,7 @@ class FlakeCacheEntry:
         # strings need to be checked if they are store paths
         # if they are, we store them as a dict with the outPath key
         # this is to mirror nix behavior, where the outPath of an attrset is used if no further key is specified
-        elif isinstance(value, str) and value.startswith(
-            os.environ.get("NIX_STORE_DIR", "/nix/store")
-        ):
+        elif isinstance(value, str) and self._is_store_path(value):
             assert selectors == []
             self.value = {"outPath": FlakeCacheEntry(value)}
 
@@ -335,14 +334,68 @@ class FlakeCacheEntry:
                 msg = f"Cannot insert {value} into cache, already have {self.value}"
                 raise TypeError(msg)
 
+    def _is_store_path(self, value: str) -> bool:
+        """Check if a string is a nix store path."""
+        # A store path is any path that has "store" as one of its parent directories
+        # and contains a hash-prefixed name after it
+        path_parts = Path(value).parts
+
+        try:
+            store_idx = path_parts.index("store")
+        except ValueError:
+            return False
+
+        # Check if there's at least one more component after "store"
+        if store_idx + 1 < len(path_parts):
+            # Check if the component after store looks like a nix store item
+            # (starts with a hash)
+            store_item = path_parts[store_idx + 1]
+            # Basic check: nix store items typically start with a hash
+            return len(store_item) > 32 and "-" in store_item
+
+        return False
+
+    def _normalize_store_path(self, store_path: str) -> Path | None:
+        """
+        Normalize a store path to use the current NIX_STORE_DIR.
+        Returns None if the path is not a valid store path.
+        """
+        # Extract the store item (hash-name) from the path
+        path_parts = Path(store_path).parts
+
+        # Find the index of "store" in the path
+        try:
+            store_idx = path_parts.index("store")
+        except ValueError:
+            return None
+
+        if store_idx + 1 < len(path_parts):
+            store_item = path_parts[store_idx + 1]
+
+            # Get the current store path
+            # Check if we're using a test store first
+            test_store = os.environ.get("CLAN_TEST_STORE")
+            if test_store:
+                # In test mode, the store is at CLAN_TEST_STORE/nix/store
+                current_store = str(Path(test_store) / "nix" / "store")
+            else:
+                # Otherwise use nix config
+                config = nix_config()
+                current_store = config.get("store", "/nix/store")
+
+            return Path(current_store) / store_item if current_store else None
+
+        return None
+
     def is_cached(self, selectors: list[Selector]) -> bool:
         selector: Selector
 
         # for store paths we have to check if they still exist, otherwise they have to be rebuild and are thus not cached
-        if isinstance(self.value, str) and self.value.startswith(
-            os.environ.get("NIX_STORE_DIR", "/nix/store")
-        ):
-            return Path(self.value).exists()
+        if isinstance(self.value, str) and self._is_store_path(self.value):
+            normalized_path = self._normalize_store_path(self.value)
+            if normalized_path:
+                return normalized_path.exists()
+            return False
 
         # if self.value is not dict but we request more selectors, we assume we are cached and an error will be thrown in the select function
         if isinstance(self.value, str | float | int | None):
