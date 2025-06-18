@@ -14,7 +14,9 @@ in
     };
   };
   config = {
-    system.autoUpgrade = {
+    warnings = [ "The clan.auto-upgrade module is deprecated and will be removed on 2025-07-15. Please migrate to using the system.autoUpgrade NixOS option directly." ];
+    
+    system.autoUpgrade = lib.mkIf (cfg ? flake) {
       inherit (cfg) flake;
       enable = true;
       dates = "02:00";
