@@ -149,7 +149,8 @@ def deploy_machine(
 
         if machine._class_ == "nixos":
             nix_options += [
-                "--fast",
+                "--no-reexec",
+                "--no-build-nix",
                 "--build-host",
                 "",
             ]
