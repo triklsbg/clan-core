@@ -1,6 +1,11 @@
 {
-  inputs.clan-core.url = "https://git.clan.lol/clan/clan-core/archive/main.tar.gz";
-  inputs.nixpkgs.follows = "clan-core/nixpkgs";
+  inputs = {
+    clan-core.url = "https://git.clan.lol/clan/clan-core/archive/main.tar.gz";
+    nixpkgs.follows = "clan-core/nixpkgs";
+
+    flake-parts.follows = "clan-core/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "clan-core/nixpkgs";
+  };
 
   outputs =
     { self, clan-core, ... }:
