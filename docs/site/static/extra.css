@@ -20,3 +20,7 @@
 .md-nav__item.md-nav__item--section > label > span {
   color: var(--md-typeset-a-color);
 }
+
+iframe {
+  border: none;
+}

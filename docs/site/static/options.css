@@ -1,0 +1,42 @@
+@font-face {
+    font-family: "Roboto";
+    src: url(./Roboto-Regular.ttf) format("truetype");
+}
+
+@font-face {
+    font-family: "Fira Code";
+    src: url(./FiraCode-VF.ttf) format("truetype");
+}
+
+:root {
+    --f-family: "Roboto";
+    --f-family-mono: "Fira Code";
+
+    --c-page: var(--md-default-bg-color);
+    --c-card: transparent;
+}
+
+header h1 {
+    color: var(--md-default-fg-color--light);
+}
+
+div.card {
+    border: .05rem solid var(--md-default-fg-color--lightest) !important;
+}
+
+
+form {
+    label {
+        gap: 1rem;
+
+        input {
+            background-color: #00000042 !important;
+
+            &:hover {
+                background-color: #ffffff1f !important;
+            }
+        }
+    }
+}
+
+
