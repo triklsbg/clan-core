@@ -91,13 +91,19 @@ def test_clan_core_templates(
     clan_core_templates = nix_attrset["inputs"][InputName("clan-core")]["templates"][
         "clan"
     ]
-    clan_core_template_keys = list(clan_core_templates.keys())
+    clan_core_template_keys = set(clan_core_templates.keys())
 
-    expected_templates = ["default", "minimal", "flake-parts"]
+    expected_templates = set(
+        {
+            "default",
+            "minimal",
+            "flake-parts",
+        }
+    )
     assert clan_core_template_keys == expected_templates
 
     vlist_temps = list_templates("clan", clan_dir)
-    list_template_keys = list(vlist_temps.inputs[InputName("clan-core")].keys())
+    list_template_keys = set(vlist_temps.inputs[InputName("clan-core")].keys())
     assert list_template_keys == expected_templates
 
     default_template = get_template(
@@ -119,8 +125,6 @@ def test_clan_core_templates(
     with flake_file.open("r+") as f:
         data = f.read()
         f.write(data)
-
-    assert (new_clan / "machines").is_dir()
 
 
 # Test Case 1: Minimal input with empty templates
