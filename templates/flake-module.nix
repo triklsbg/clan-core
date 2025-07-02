@@ -30,6 +30,7 @@
           self = evaled // {
             outPath = initialized;
           };
+          nixpkgs = self.inputs.nixpkgs;
           clan-core = self;
         };
       in
