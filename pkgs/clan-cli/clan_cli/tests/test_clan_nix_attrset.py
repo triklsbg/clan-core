@@ -93,7 +93,7 @@ def test_clan_core_templates(
     ]
     clan_core_template_keys = list(clan_core_templates.keys())
 
-    expected_templates = ["classic", "default", "minimal"]
+    expected_templates = ["default", "minimal", "flake-parts"]
     assert clan_core_template_keys == expected_templates
 
     vlist_temps = list_templates("clan", clan_dir)
