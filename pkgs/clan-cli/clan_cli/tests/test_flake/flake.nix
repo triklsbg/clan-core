@@ -6,9 +6,7 @@
     inputs':
     let
       # fake clan-core input
-      fake-clan-core = {
-        clanModules.fake-module = ./fake-module.nix;
-      };
+      fake-clan-core = { };
       inputs = inputs' // {
         clan-core = fake-clan-core;
       };
