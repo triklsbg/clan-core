@@ -5,7 +5,7 @@
     {
       clan.nixosTests.machine-id = {
 
-        name = "service-machine-id";
+        name = "machine-id";
 
         clan = {
           directory = ./.;

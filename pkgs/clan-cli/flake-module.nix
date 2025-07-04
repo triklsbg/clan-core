@@ -16,7 +16,6 @@
       clanCoreWithVendoredDeps = self'.packages.clan-core-flake.override {
         clanCore = self.filter {
           include = [
-            "clanModules"
             "flakeModules"
             "lib"
             "nixosModules"

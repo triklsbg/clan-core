@@ -173,7 +173,6 @@ class ClanFlake:
             "git+https://git.clan.lol/clan/clan-core": clan_core_replacement,
             "https://git.clan.lol/clan/clan-core/archive/main.tar.gz": clan_core_replacement,
         }
-        self.clan_modules: list[str] = []
         self.temporary_home = temporary_home
         self.path = temporary_home / "flake"
         if not suppress_tmp_home_warning:
@@ -235,9 +234,6 @@ class ClanFlake:
         if self.inventory:
             inventory_path = self.path / "inventory.json"
             inventory_path.write_text(json.dumps(self.inventory, indent=2))
-        imports = "\n".join(
-            [f"clan-core.clanModules.{module}" for module in self.clan_modules]
-        )
         for machine_name, machine_config in self.machines.items():
             configuration_nix = (
                 self.path / "machines" / machine_name / "configuration.nix"
@@ -249,7 +245,6 @@ class ClanFlake:
                 {{
                     imports = [
                         (builtins.fromJSON (builtins.readFile ./configuration.json))
-                        {imports}
                     ];
                 }}
             """

@@ -6,12 +6,14 @@
     inputs':
     let
       # fake clan-core input
-      fake-clan-core = {
-        clanModules.fake-module = ./fake-module.nix;
-      };
-      inputs = inputs' // {
-        clan-core = fake-clan-core;
-      };
+      # TODO should this be removed as well?
+      # fake-clan-core = {
+      #   clanModules.fake-module = ./fake-module.nix;
+      # };
+      inputs = inputs';
+      # inputs = inputs' // {
+      #   clan-core = fake-clan-core;
+      # };
       lib = inputs.nixpkgs.lib;
       clan_attrs_json =
         if lib.pathExists ./clan_attrs.json then
