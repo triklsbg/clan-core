@@ -177,7 +177,11 @@ def run_machine_deploy(
         if become_root:
             host = sudo_host
 
-        remote_env = host.nix_ssh_env(control_master=False)
+        # Disable SSH_ASKPASS when using a build host (headless machines)
+        use_ssh_askpass = build_host is None
+        remote_env = host.nix_ssh_env(
+            control_master=False, use_ssh_askpass=use_ssh_askpass
+        )
         ret = host.run(
             switch_cmd,
             RunOpts(

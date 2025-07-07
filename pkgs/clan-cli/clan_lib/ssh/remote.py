@@ -296,13 +296,14 @@ class Remote:
         self,
         env: dict[str, str] | None = None,
         control_master: bool = True,
+        use_ssh_askpass: bool = True,
     ) -> dict[str, str]:
         """Return environment variables for nix commands that use SSH."""
         if env is None:
             env = {}
         env["NIX_SSHOPTS"] = " ".join(self.ssh_cmd_opts(control_master=control_master))
         # Set SSH_ASKPASS environment variable if not using password directly
-        if not self.password:
+        if not self.password and use_ssh_askpass:
             env["SSH_ASKPASS"] = SSH_ASKPASS_PATH
             env["SSH_ASKPASS_REQUIRE"] = "force"
         return env
