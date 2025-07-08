@@ -3,6 +3,9 @@ import { render } from "solid-js/web";
 
 import "./index.css";
 import { QueryClient } from "@tanstack/solid-query";
+import { Routes } from "@/src/routes";
+import { Router } from "@solidjs/router";
+import { Layout } from "@/src/routes/Layout";
 
 export const client = new QueryClient();
 
@@ -19,4 +22,4 @@ if (import.meta.env.DEV) {
   await import("solid-devtools");
 }
 
-render(() => <h1>Hello World</h1>, root!);
+render(() => <Router root={Layout}>{Routes}</Router>, root!);
