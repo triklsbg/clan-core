@@ -51,7 +51,7 @@ main#welcome {
                 @apply flex flex-col gap-y-5;
 
                 & > div.form-controls {
-                    @apply flex justify-end;
+                    @apply flex justify-end pt-6;
                 }
             }
         }
