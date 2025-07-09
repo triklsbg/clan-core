@@ -27,15 +27,32 @@ main#welcome {
         }
     }
 
-    & > div.choose {
+    & > div.container {
         @apply absolute top-0 left-0 z-30;
         @apply flex flex-col items-center justify-evenly gap-y-20 w-full h-full;
 
-        & > div.controls {
+        & > div.welcome {
             @apply flex flex-col min-w-80 gap-y-6;
 
             & > div.separator {
                 @apply grid grid-cols-3 grid-rows-1 gap-x-4 items-center;
+            }
+        }
+
+        & > div.setup {
+            @apply flex flex-col min-w-[520px] gap-y-5;
+            @apply pt-10 px-8 pb-8 bg-def-1 rounded-lg;
+
+            & > div.header {
+                @apply flex items-center justify-start gap-x-2;
+            }
+
+            form {
+                @apply flex flex-col gap-y-5;
+
+                & > div.form-controls {
+                    @apply flex justify-end;
+                }
             }
         }
 

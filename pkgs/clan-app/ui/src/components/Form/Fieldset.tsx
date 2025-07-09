@@ -17,7 +17,7 @@ export interface FieldsetProps
   legend?: string;
   disabled?: boolean;
   error?: string;
-  children: (props: FieldsetFieldProps) => JSX.Element;
+  children: JSX.Element | ((props: FieldsetFieldProps) => JSX.Element);
 }
 
 export const Fieldset = (props: FieldsetProps) => {
