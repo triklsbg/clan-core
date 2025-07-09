@@ -43,7 +43,7 @@ export const Onboarding: Component<RouteSectionProps> = (props) => {
     navigateToClan(navigate, uri);
   };
 
-  const [state, setState] = createSignal<State>("setup");
+  const [state, setState] = createSignal<State>("welcome");
 
   const [setupForm, { Form, Field }] = createForm<SetupForm>({
     validate: valiForm(SetupSchema)
@@ -55,10 +55,12 @@ export const Onboarding: Component<RouteSectionProps> = (props) => {
         <div class="layer-1" />
         <div class="layer-2" />
         <div class="layer-3" />
+        <Logo variant="Darknet" inverted={true} />
+        <Logo variant="Clan" inverted={true} />
       </div>
 
       <div class="container">
-        <Logo variant="Darknet" inverted={true} />
+
 
         <Switch>
           <Match when={state() === "welcome"}>
@@ -118,7 +120,7 @@ export const Onboarding: Component<RouteSectionProps> = (props) => {
                         value={field.value}
                         required
                         orientation="horizontal"
-                        input={input}
+                        input={{...input, placeholder: "Name your Clan"}}
                       />
                     </Fieldset>
                   }
@@ -148,7 +150,6 @@ export const Onboarding: Component<RouteSectionProps> = (props) => {
           </Match>
         </Switch>
 
-        <Logo variant="Clan" inverted={true} />
       </div>
     </main>
   );

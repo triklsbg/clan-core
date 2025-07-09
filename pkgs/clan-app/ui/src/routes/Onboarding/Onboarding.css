@@ -1,23 +1,24 @@
-
 main#welcome {
-    @apply absolute top-0 left-0 flex items-center justify-center min-h-screen w-full;
+    @apply absolute top-0 left-0;
+    @apply flex items-center justify-center;
+    @apply min-h-screen w-full;
 
     div.background {
         .layer-1 {
-            @apply z-0;
+            @apply -z-30;
             background:
                     url('./background.jpg') 0 -69.032px / 100% 119.049% no-repeat,
                     url('./background.jpg') 50% / cover no-repeat;
         }
 
         .layer-2 {
-            @apply z-10;
+            @apply -z-20;
             background: #103131;
             mix-blend-mode: screen;
         }
 
         .layer-3 {
-            @apply z-20;
+            @apply -z-10;
             background: #749095;
             mix-blend-mode: soft-light;
         }
@@ -25,11 +26,23 @@ main#welcome {
         .layer-1, .layer-2, .layer-3 {
             @apply absolute top-0 left-0 w-full h-full;
         }
+
+        svg[data-logo-name="Clan"], svg[data-logo-name="Darknet"] {
+            @apply h-5;
+        }
+
+        svg[data-logo-name="Darknet"] {
+            @apply absolute top-28 left-1/2 transform -translate-x-1/2;
+        }
+
+        svg[data-logo-name="Clan"] {
+            @apply absolute bottom-28 left-1/2 transform -translate-x-1/2;
+        }
     }
 
     & > div.container {
-        @apply absolute top-0 left-0 z-30;
-        @apply flex flex-col items-center justify-evenly gap-y-20 w-full h-full;
+        @apply flex flex-col items-center justify-evenly gap-y-20;
+        @apply size-fit;
 
         & > div.welcome {
             @apply flex flex-col min-w-80 gap-y-6;
@@ -56,12 +69,7 @@ main#welcome {
             }
         }
 
-        svg[data-logo-name="Clan"], svg[data-logo-name="Darknet"] {
-            @apply h-5;
-        }
+
 
     }
-
-
 }
-
