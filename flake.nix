@@ -72,10 +72,17 @@
         clan = {
           meta.name = "clan-core";
           inventory = {
-            services = { };
             machines = {
               "test-darwin-machine" = {
                 machineClass = "darwin";
+              };
+            };
+            instances = {
+              users = {
+                roles.default.tags."all" = { };
+                roles.default.settings = {
+                  user = "root";
+                };
               };
             };
           };
