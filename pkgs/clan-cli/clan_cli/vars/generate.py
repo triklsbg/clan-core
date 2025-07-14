@@ -3,6 +3,7 @@ import logging
 import os
 import shutil
 import sys
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -49,34 +50,31 @@ class Generator:
 
     migrate_fact: str | None = None
 
-    # TODO: remove this
-    _machine: "Machine | None" = None
-
-    def machine(self, machine: "Machine") -> None:
-        self._machine = machine
+    machine: str | None = None
+    _flake: "Flake | None" = None
 
     @cached_property
     def exists(self) -> bool:
-        assert self._machine is not None
-        return check_vars(self._machine, generator_name=self.name)
+        assert self.machine is not None
+        assert self._flake is not None
+        return check_vars(self.machine, self._flake, generator_name=self.name)
 
     @classmethod
     def generators_from_flake(
-        cls: type["Generator"], machine_name: str, flake: "Flake", machine: "Machine"
+        cls: type["Generator"], machine_name: str, flake: "Flake"
     ) -> list["Generator"]:
-        config = nix_config()
-        system = config["system"]
-
         # Get all generator metadata in one select (safe fields only)
-        generators_data = flake.select(
-            f'clanInternals.machines."{system}"."{machine_name}".config.clan.core.vars.generators.*.{{share,dependencies,migrateFact,prompts}}'
+        generators_data = flake.select_machine(
+            machine_name,
+            "config.clan.core.vars.generators.*.{share,dependencies,migrateFact,prompts}",
         )
         if not generators_data:
             return []
 
         # Get all file metadata in one select
-        files_data = flake.select(
-            f'clanInternals.machines."{system}"."{machine_name}".config.clan.core.vars.generators.*.files.*.{{secret,deploy,owner,group,mode,neededFor}}'
+        files_data = flake.select_machine(
+            machine_name,
+            "config.clan.core.vars.generators.*.files.*.{secret,deploy,owner,group,mode,neededFor}",
         )
 
         generators = []
@@ -85,11 +83,6 @@ class Generator:
             files = []
             gen_files = files_data.get(gen_name, {})
             for file_name, file_data in gen_files.items():
-                # Handle mode conversion properly
-                mode = file_data["mode"]
-                if isinstance(mode, str):
-                    mode = int(mode, 8)
-
                 var = Var(
                     id=f"{gen_name}/{file_name}",
                     name=file_name,
@@ -97,7 +90,11 @@ class Generator:
                     deploy=file_data["deploy"],
                     owner=file_data["owner"],
                     group=file_data["group"],
-                    mode=mode,
+                    mode=(
+                        file_data["mode"]
+                        if isinstance(file_data["mode"], int)
+                        else int(file_data["mode"], 8)
+                    ),
                     needed_for=file_data["neededFor"],
                 )
                 files.append(var)
@@ -112,19 +109,21 @@ class Generator:
                 dependencies=gen_data["dependencies"],
                 migrate_fact=gen_data.get("migrateFact"),
                 prompts=prompts,
+                machine=machine_name,
+                _flake=flake,
             )
-            # Set the machine immediately
-            generator.machine(machine)
             generators.append(generator)
 
         return generators
 
     def final_script(self) -> Path:
-        assert self._machine is not None
-        from clan_lib.nix import nix_test_store
+        assert self.machine is not None
+        assert self._flake is not None
+        from clan_lib.machines.machines import Machine
 
+        machine = Machine(name=self.machine, flake=self._flake)
         output = Path(
-            self._machine.select(
+            machine.select(
                 f'config.clan.core.vars.generators."{self.name}".finalScript'
             )
         )
@@ -133,8 +132,12 @@ class Generator:
         return output
 
     def validation(self) -> str | None:
-        assert self._machine is not None
-        return self._machine.select(
+        assert self.machine is not None
+        assert self._flake is not None
+        from clan_lib.machines.machines import Machine
+
+        machine = Machine(name=self.machine, flake=self._flake)
+        return machine.select(
             f'config.clan.core.vars.generators."{self.name}".validationHash'
         )
 
@@ -187,7 +190,8 @@ def decrypt_dependencies(
     decrypted_dependencies: dict[str, Any] = {}
     for generator_name in set(generator.dependencies):
         decrypted_dependencies[generator_name] = {}
-        for dep_generator in machine.vars_generators():
+        generators = Generator.generators_from_flake(machine.name, machine.flake)
+        for dep_generator in generators:
             if generator_name == dep_generator.name:
                 break
         else:
@@ -253,7 +257,8 @@ def execute_generator(
             raise ClanError(msg) from e
 
     env = os.environ.copy()
-    with TemporaryDirectory(prefix="vars-") as _tmpdir:
+    with ExitStack() as stack:
+        _tmpdir = stack.enter_context(TemporaryDirectory(prefix="vars-"))
         tmpdir = Path(_tmpdir).resolve()
         tmpdir_in = tmpdir / "in"
         tmpdir_prompts = tmpdir / "prompts"
@@ -277,21 +282,23 @@ def execute_generator(
 
         final_script = generator.final_script()
 
-        if sys.platform == "linux":
-            if bwrap.bubblewrap_works():
-                cmd = bubblewrap_cmd(str(final_script), tmpdir)
-            else:
-                if not no_sandbox:
-                    msg = (
-                        f"Cannot safely execute generator {generator.name}: Sandboxing is not available on this system\n"
-                        f"Re-run 'vars generate' with '--no-sandbox' to disable sandboxing"
-                    )
-                    raise ClanError(msg)
-                cmd = ["bash", "-c", str(final_script)]
+        if sys.platform == "linux" and bwrap.bubblewrap_works():
+            cmd = bubblewrap_cmd(str(final_script), tmpdir)
+        elif sys.platform == "darwin":
+            from clan_lib.sandbox_exec import sandbox_exec_cmd
+
+            cmd = stack.enter_context(sandbox_exec_cmd(str(final_script), tmpdir))
         else:
-            # TODO: implement sandboxing for macOS using sandbox-exec
+            # For non-sandboxed execution (Linux without bubblewrap or other platforms)
+            if not no_sandbox:
+                msg = (
+                    f"Cannot safely execute generator {generator.name}: Sandboxing is not available on this system\n"
+                    f"Re-run 'vars generate' with '--no-sandbox' to disable sandboxing"
+                )
+                raise ClanError(msg)
             cmd = ["bash", "-c", str(final_script)]
-        run(cmd, RunOpts(env=env))
+
+        run(cmd, RunOpts(env=env, cwd=tmpdir))
         files_to_commit = []
         # store secrets
         files = generator.files
@@ -395,7 +402,7 @@ def get_closure(
 ) -> list[Generator]:
     from . import graph
 
-    vars_generators = machine.vars_generators()
+    vars_generators = Generator.generators_from_flake(machine.name, machine.flake)
     generators: dict[str, Generator] = {
         generator.name: generator for generator in vars_generators
     }
@@ -421,12 +428,27 @@ def get_closure(
 
 
 @API.register
-def get_generators_closure(
+def get_generators(
     machine_name: str,
     base_dir: Path,
     full_closure: bool = False,
     include_previous_values: bool = False,
 ) -> list[Generator]:
+    """
+    Get the list of generators for a machine, optionally with previous values.
+    If `full_closure` is True, it returns the full closure of generators.
+    If `include_previous_values` is True, it includes the previous values for prompts.
+
+    Args:
+        machine_name (str): The name of the machine.
+        base_dir (Path): The base directory of the flake.
+        full_closure (bool): Whether to return the full closure of generators. If False,
+            it returns only the generators that are missing or need to be regenerated.
+        include_previous_values (bool): Whether to include previous values for prompts.
+    Returns:
+        list[Generator]: A list of generators for the machine.
+
+    """
     from clan_lib.machines.machines import Machine
 
     return get_closure(
@@ -459,18 +481,36 @@ def _generate_vars_for_machine(
 
 
 @API.register
-def generate_vars_for_machine(
+def run_generators(
     machine_name: str,
     generators: list[str],
     all_prompt_values: dict[str, dict[str, str]],
     base_dir: Path,
     no_sandbox: bool = False,
 ) -> bool:
+    """Run the specified generators for a machine.
+    Args:
+        machine_name (str): The name of the machine.
+        generators (list[str]): The list of generator names to run.
+        all_prompt_values (dict[str, dict[str, str]]): A dictionary mapping generator names
+            to their prompt values.
+        base_dir (Path): The base directory of the flake.
+        no_sandbox (bool): Whether to disable sandboxing when executing the generator.
+    Returns:
+        bool: True if any variables were generated, False otherwise.
+    Raises:
+        ClanError: If the machine or generator is not found, or if there are issues with
+        executing the generator.
+    """
     from clan_lib.machines.machines import Machine
 
     machine = Machine(name=machine_name, flake=Flake(str(base_dir)))
     generators_set = set(generators)
-    generators_ = [g for g in machine.vars_generators() if g.name in generators_set]
+    generators_ = [
+        g
+        for g in Generator.generators_from_flake(machine_name, machine.flake)
+        if g.name in generators_set
+    ]
 
     return _generate_vars_for_machine(
         machine=machine,
@@ -480,7 +520,7 @@ def generate_vars_for_machine(
     )
 
 
-def generate_vars_for_machine_interactive(
+def create_machine_vars_interactive(
     machine: "Machine",
     generator_name: str | None,
     regenerate: bool,
@@ -489,13 +529,18 @@ def generate_vars_for_machine_interactive(
 ) -> bool:
     _generator = None
     if generator_name:
-        for generator in machine.vars_generators():
+        generators = Generator.generators_from_flake(machine.name, machine.flake)
+        for generator in generators:
             if generator.name == generator_name:
                 _generator = generator
                 break
 
-    pub_healtcheck_msg = machine.public_vars_store.health_check(_generator)
-    sec_healtcheck_msg = machine.secret_vars_store.health_check(_generator)
+    pub_healtcheck_msg = machine.public_vars_store.health_check(
+        machine.name, _generator
+    )
+    sec_healtcheck_msg = machine.secret_vars_store.health_check(
+        machine.name, _generator
+    )
 
     if pub_healtcheck_msg or sec_healtcheck_msg:
         msg = f"Health check failed for machine {machine.name}:\n"
@@ -533,7 +578,7 @@ def generate_vars(
     for machine in machines:
         errors = []
         try:
-            was_regenerated |= generate_vars_for_machine_interactive(
+            was_regenerated |= create_machine_vars_interactive(
                 machine,
                 generator_name,
                 regenerate,

@@ -5,23 +5,23 @@ from dataclasses import dataclass
 from clan_cli.machines.hardware import HardwareConfig
 
 from clan_lib.api import API
-from clan_lib.api.disk import MachineDiskMatter
-from clan_lib.api.modules import parse_frontmatter
 from clan_lib.dirs import specific_machine_dir
 from clan_lib.flake import Flake
 from clan_lib.machines.actions import get_machine, list_machines
 from clan_lib.machines.machines import Machine
 from clan_lib.nix_models.clan import InventoryMachine
+from clan_lib.services.modules import parse_frontmatter
+from clan_lib.templates.disk import MachineDiskMatter
 
 log = logging.getLogger(__name__)
 
 
-def convert_inventory_to_machines(
+def instantiate_inventory_to_machines(
     flake: Flake, machines: dict[str, InventoryMachine]
 ) -> dict[str, Machine]:
     return {
-        name: Machine.from_inventory(name, flake, inventory_machine)
-        for name, inventory_machine in machines.items()
+        name: Machine.from_inventory(name, flake, _inventory_machine)
+        for name, _inventory_machine in machines.items()
     }
 
 
@@ -31,26 +31,7 @@ def list_full_machines(flake: Flake) -> dict[str, Machine]:
     """
     machines = list_machines(flake)
 
-    return convert_inventory_to_machines(flake, machines)
-
-
-def query_machines_by_tags(
-    flake: Flake, tags: list[str]
-) -> dict[str, InventoryMachine]:
-    """
-    Query machines by their respective tags, if multiple tags are specified
-    then only machines that have those respective tags specified will be listed.
-    It is an intersection of the tags and machines.
-    """
-    machines = list_machines(flake)
-
-    filtered_machines = {}
-    for machine_name, machine in machines.items():
-        machine_tags = machine.get("tags", [])
-        if all(tag in machine_tags for tag in tags):
-            filtered_machines[machine_name] = machine
-
-    return filtered_machines
+    return instantiate_inventory_to_machines(flake, machines)
 
 
 @dataclass
@@ -71,8 +52,22 @@ def extract_header(c: str) -> str:
     return "\n".join(header_lines)
 
 
+# TODO: Remove this function
+# Split out the disko schema extraction into a separate function
+# get machine returns the machine already
 @API.register
 def get_machine_details(machine: Machine) -> MachineDetails:
+    """Retrieve detailed information about a machine, including its inventory,
+    hardware configuration, and disk schema if available.
+    Args:
+        machine (Machine): The machine instance for which details are to be retrieved.
+    Returns:
+        MachineDetails: An instance containing the machine's inventory, hardware configuration,
+        and disk schema.
+    Raises:
+        ClanError: If the machine's inventory cannot be found or if there are issues with the
+        hardware configuration or disk schema extraction.
+    """
     machine_inv = get_machine(machine.flake, machine.name)
     hw_config = HardwareConfig.detect_type(machine)
 

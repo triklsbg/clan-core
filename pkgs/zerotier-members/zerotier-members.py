@@ -15,7 +15,7 @@ class ClanError(Exception):
 
 def compute_zerotier_ip(network_id: str, identity: str) -> ipaddress.IPv6Address:
     assert len(network_id) == 16, (
-        "network_id must be 16 characters long, got {network_id}"
+        f"network_id must be 16 characters long, got {network_id}"
     )
     nwid = int(network_id, 16)
     node_id = int(identity, 16)
@@ -66,7 +66,7 @@ def get_network_id() -> str:
 
 def allow_member(args: argparse.Namespace) -> None:
     if args.member_ip:
-        member_id = compute_member_id(args.member_id)
+        member_id = compute_member_id(args.member_ip)
     else:
         member_id = args.member_id
     network_id = get_network_id()

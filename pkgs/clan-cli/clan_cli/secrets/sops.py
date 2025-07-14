@@ -13,7 +13,6 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import IO, Any
 
-from clan_lib.api import API
 from clan_lib.cmd import Log, RunOpts, run
 from clan_lib.dirs import user_config_dir
 from clan_lib.errors import ClanError
@@ -62,7 +61,7 @@ class KeyType(enum.Enum):
 
                     try:
                         for public_key in get_public_age_keys(content):
-                            log.info(
+                            log.debug(
                                 f"Found age public key from a private key "
                                 f"in {key_path}: {public_key}"
                             )
@@ -85,7 +84,7 @@ class KeyType(enum.Enum):
 
                 try:
                     for public_key in get_public_age_keys(content):
-                        log.info(
+                        log.debug(
                             f"Found age public key from a private key "
                             f"in the environment (SOPS_AGE_KEY): {public_key}"
                         )
@@ -107,7 +106,7 @@ class KeyType(enum.Enum):
             if pgp_fingerprints := os.environ.get("SOPS_PGP_FP"):
                 for fp in pgp_fingerprints.strip().split(","):
                     msg = f"Found PGP public key in the environment (SOPS_PGP_FP): {fp}"
-                    log.info(msg)
+                    log.debug(msg)
                     keyring.append(fp)
             return keyring
 
@@ -398,7 +397,6 @@ def default_admin_private_key_path() -> Path:
     return user_config_dir() / "sops" / "age" / "keys.txt"
 
 
-@API.register
 def maybe_get_admin_public_keys() -> list[SopsKey] | None:
     keyring = SopsKey.collect_public_keys()
 

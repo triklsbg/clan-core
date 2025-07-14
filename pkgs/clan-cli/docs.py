@@ -1,9 +1,10 @@
 import argparse
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from clan_cli import create_parser
+from clan_cli.cli import create_parser
 
 hidden_subcommands = ["machine", "b", "f", "m", "se", "st", "va"]
 
@@ -116,9 +117,6 @@ def epilog_to_md(text: str) -> str:
                 md += line
                 md += "\n"
     return md
-
-
-import re
 
 
 def contains_https_link(line: str) -> bool:

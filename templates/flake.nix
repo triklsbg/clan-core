@@ -1,8 +1,8 @@
 {
   outputs =
     { ... }:
-    {
-      clan.templates = {
+    let
+      templates = {
         disko = {
           single-disk = {
             description = "A simple ext4 disk with a single partition";
@@ -25,7 +25,7 @@
         clan = {
           default = {
             description = "Initialize a new clan flake";
-            path = ./clan/new-clan;
+            path = ./clan/default;
           };
           minimal = {
             description = "for clans managed via (G)UI";
@@ -35,11 +35,13 @@
             description = "Flake-parts";
             path = ./clan/flake-parts;
           };
-          minimal-flake-parts = {
-            description = "Minimal flake-parts clan template";
-            path = ./clan/minimal-flake-parts;
-          };
         };
       };
+    in
+    rec {
+      inherit (clan) clanInternals;
+
+      clan.clanInternals.templates = templates;
+      clan.templates = templates;
     };
 }

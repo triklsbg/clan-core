@@ -5,23 +5,44 @@ from pathlib import Path
 
 # !!! IMPORTANT !!!
 # AVOID VERBS NOT IN THIS LIST
-# We might restrict this even further to build a consistent and easy to use API
+# IF YOU WANT TO ADD TO THIS LIST CREATE AN ISSUE/DISCUSS FIRST
+#
+# Verbs are restricted to make API usage intuitive and consistent.
+#
+# Discouraged verbs:
+# do        Too vague
+# process   Sounds generic; lacks clarity.
+# generate  Ambiguous: does it mutate state or not? Prefer 'run'
+# handle    Abstract and fuzzy
+# show      overlaps with get or list
+# describe  overlap with get or list
+# can, is   often used for helpers, use check instead for structure responses
 COMMON_VERBS = {
-    "get",
-    "list",
-    "show",
-    "set",
-    "create",
-    "update",
-    "delete",
-    "generate",
-    "maybe",
-    "open",
-    "flash",
-    "install",
-    "deploy",
-    "check",
-    "cancel",
+    "get",  # fetch single item
+    "list",  # fetch collection
+    "create",  # instantiate resource
+    "set",  # update or configure
+    "delete",  # remove resource
+    "check",  # validate, probe, or assert
+    "run",  # start imperative task or action; machine-deploy etc.
+}
+
+
+# !!! IMPORTANT !!!
+# AVOID ADDING RESOUCRCES IN THIS LIST
+# Think twice before adding a new resource.
+# If you need a new resource, consider if it can be a sub-resource of an existing
+# resource instead.
+# If you need a new top-level resource, create an issue to discuss it first.
+TOP_LEVEL_RESOURCES = {
+    "clan",  # clan management
+    "machine",  # machine management
+    "task",  # task management
+    "secret",  # sops & key operations
+    "log",  # log operations
+    "generator",  # vars generators operations
+    "service",  # clan.service management
+    "system",  # system operations
 }
 
 
@@ -39,7 +60,8 @@ def singular(word: str) -> str:
     return word
 
 
-def normalize_tag(parts: list[str]) -> list[str]:
+def normalize_op_name(op_name: str) -> list[str]:
+    parts = op_name.lower().split("_")
     # parts contains [ VERB NOUN NOUN ... ]
     # Where each NOUN is a SUB-RESOURCE
     verb = parts[0]
@@ -53,25 +75,42 @@ def normalize_tag(parts: list[str]) -> list[str]:
     return [verb, *nouns]
 
 
-def operation_to_tag(op_name: str) -> str:
-    def check_operation_name(verb: str, _resource_nouns: list[str]) -> None:
-        if not is_verb(verb):
-            print(
-                f"""⚠️ WARNING: Verb '{op_name}' of API operation {op_name} is not allowed.
+def check_operation_name(op_name: str, normalized: list[str]) -> list[str]:
+    verb = normalized[0]
+    nouns = normalized[1:]
+    warnings = []
+    if not is_verb(verb):
+        warnings.append(
+            f"""Verb '{verb}' of API operation {op_name} is not allowed.
 Use one of: {", ".join(COMMON_VERBS)}
 """
-            )
+        )
+    top_level_noun = nouns[0] if nouns else None
+    if top_level_noun is None or top_level_noun.lower() not in TOP_LEVEL_RESOURCES:
+        warnings.append(
+            f"""Top-level resource '{top_level_noun}' of API operation {op_name} is not allowed.
+Use one of: {", ".join(TOP_LEVEL_RESOURCES)}
+"""
+        )
+    return warnings
 
-    parts = op_name.lower().split("_")
-    normalized = normalize_tag(parts)
 
-    check_operation_name(normalized[0], normalized[1:])
-
+def operation_to_tag(op_name: str) -> str:
+    normalized = normalize_op_name(op_name)
     return " / ".join(normalized[1:])
 
 
 def fix_nullables(schema: dict) -> dict:
     if isinstance(schema, dict):
+        if "type" in schema and schema["type"] == "null":
+            # Convert 'type: null' to 'nullable: true'
+            new_schema = {"nullable": True}
+            # Merge any other keys from original schema except type
+            for k, v in schema.items():
+                if k != "type":
+                    new_schema[k] = v
+            return fix_nullables(new_schema)
+
         # If 'oneOf' present
         if "oneOf" in schema and isinstance(schema["oneOf"], list):
             # Filter out 'type:null' schemas
@@ -95,6 +134,38 @@ def fix_nullables(schema: dict) -> dict:
     return schema
 
 
+def fix_empty_required(schema: dict) -> dict:
+    """
+    Recursively remove "required: []" from schemas
+    This is valid in json schema, but leads to errors in some OpenAPI 3.0 renderers.
+    """
+
+    if isinstance(schema, dict):
+        if "required" in schema and schema["required"] == []:
+            # Remove empty required list
+            new_schema = {k: v for k, v in schema.items() if k != "required"}
+            return fix_empty_required(new_schema)
+
+        # If 'oneOf' present
+        if "oneOf" in schema and isinstance(schema["oneOf"], list):
+            # Recursively fix each schema in oneOf
+            schema["oneOf"] = [fix_empty_required(s) for s in schema["oneOf"]]
+            # Remove empty required from each oneOf schema
+            schema["oneOf"] = [
+                s
+                for s in schema["oneOf"]
+                if not (isinstance(s, dict) and s.get("required") == [])
+            ]
+            return schema
+
+        return {k: fix_empty_required(v) for k, v in schema.items()}
+
+    if isinstance(schema, list):
+        return schema  # ignore lists
+
+    return schema
+
+
 def fix_error_refs(schema: dict) -> None:
     if isinstance(schema, dict):
         for key, value in schema.items():
@@ -110,6 +181,32 @@ def fix_error_refs(schema: dict) -> None:
 # === Helper to make reusable schema names ===
 def make_schema_name(func_name: str, part: str) -> str:
     return f"{func_name}_{part}"
+
+
+def get_tag_key(tags: list[str]) -> tuple:
+    """Convert list of tags to a tuple key for sorting."""
+    return tuple(tags)
+
+
+def sort_openapi_paths_by_tag_tree(openapi: dict) -> None:
+    # Extract (tags, path, method, operation) tuples
+    operations = []
+
+    for path, methods in openapi["paths"].items():
+        for method, operation in methods.items():
+            tag_path = operation.get("tags", [])
+            operations.append((tag_path, path, method, operation))
+
+    # Sort by the tag hierarchy
+    operations.sort(key=lambda x: get_tag_key(x[0]))
+
+    # Rebuild sorted openapi["paths"]
+    sorted_paths: dict = {}
+    for _tag_path, path, method, operation in operations:
+        sorted_paths[path] = sorted_paths.get(path, {})
+        sorted_paths[path][method] = operation
+
+    openapi["paths"] = dict(sorted_paths)  # Ensure it's a plain dict
 
 
 def main() -> None:
@@ -134,11 +231,36 @@ def main() -> None:
         "components": {"schemas": {}},
     }
 
+    # === Check all functions ===
+    warnings: list[str] = []
+    errors: list[str] = []
+    for func_name, func_schema in functions.items():
+        normalized = normalize_op_name(func_name)
+        check_res = check_operation_name(func_name, normalized)
+        if check_res:
+            errors.extend(check_res)
+
+        if not func_schema.get("description"):
+            errors.append(
+                f"{func_name} doesn't have a description. Python docstring is required for an API function."
+            )
+
+    if warnings:
+        for message in warnings:
+            print(f"⚠️ Warn: {message}")
+    if errors:
+        for m in errors:
+            print(f"❌ Error: {m}")
+        os.abort()
+
     # === Convert each function ===
     for func_name, func_schema in functions.items():
         args_schema = fix_nullables(deepcopy(func_schema["properties"]["arguments"]))
         return_schema = fix_nullables(deepcopy(func_schema["properties"]["return"]))
         fix_error_refs(return_schema)
+
+        args_schema = fix_empty_required(args_schema)
+        return_schema = fix_empty_required(return_schema)
         # Register schemas under components
         args_name = make_schema_name(func_name, "args")
         return_name = make_schema_name(func_name, "return")
@@ -150,6 +272,7 @@ def main() -> None:
             "post": {
                 "summary": func_name,
                 "operationId": func_name,
+                "description": func_schema.get("description"),
                 "tags": [tag],
                 "requestBody": {
                     "required": True,
@@ -173,6 +296,8 @@ def main() -> None:
                 },
             }
         }
+
+    sort_openapi_paths_by_tag_tree(openapi)
 
     # === Add global definitions from $defs ===
     for def_name, def_schema in defs.items():

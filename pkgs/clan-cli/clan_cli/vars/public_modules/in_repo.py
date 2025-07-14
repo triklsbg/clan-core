@@ -5,7 +5,7 @@ from pathlib import Path
 from clan_cli.vars._types import StoreBase
 from clan_cli.vars.generate import Generator, Var
 from clan_lib.errors import ClanError
-from clan_lib.machines.machines import Machine
+from clan_lib.flake import Flake
 from clan_lib.ssh.remote import Remote
 
 
@@ -14,8 +14,8 @@ class FactStore(StoreBase):
     def is_secret_store(self) -> bool:
         return False
 
-    def __init__(self, machine: Machine) -> None:
-        self.machine = machine
+    def __init__(self, flake: Flake) -> None:
+        super().__init__(flake)
         self.works_remotely = False
 
     @property
@@ -28,8 +28,8 @@ class FactStore(StoreBase):
         var: Var,
         value: bytes,
     ) -> Path | None:
-        if not self.machine.flake.is_local:
-            msg = f"in_flake fact storage is only supported for local flakes: {self.machine.flake}"
+        if not self.flake.is_local:
+            msg = f"in_flake fact storage is only supported for local flakes: {self.flake}"
             raise ClanError(msg)
         folder = self.directory(generator, var.name)
         file_path = folder / "value"
@@ -61,18 +61,18 @@ class FactStore(StoreBase):
         fact_folder.rmdir()
         return [fact_folder]
 
-    def delete_store(self) -> Iterable[Path]:
-        flake_root = Path(self.machine.flake_dir)
-        store_folder = flake_root / "vars/per-machine" / self.machine.name
+    def delete_store(self, machine: str) -> Iterable[Path]:
+        flake_root = self.flake.path
+        store_folder = flake_root / "vars/per-machine" / machine
         if not store_folder.exists():
             return []
         shutil.rmtree(store_folder)
         return [store_folder]
 
-    def populate_dir(self, output_dir: Path, phases: list[str]) -> None:
+    def populate_dir(self, machine: str, output_dir: Path, phases: list[str]) -> None:
         msg = "populate_dir is not implemented for public vars stores"
         raise NotImplementedError(msg)
 
-    def upload(self, host: Remote, phases: list[str]) -> None:
+    def upload(self, machine: str, host: Remote, phases: list[str]) -> None:
         msg = "upload is not implemented for public vars stores"
         raise NotImplementedError(msg)

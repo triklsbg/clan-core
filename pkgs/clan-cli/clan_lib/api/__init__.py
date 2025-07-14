@@ -9,21 +9,21 @@ from types import ModuleType
 from typing import (
     Annotated,
     Any,
-    Generic,
     Literal,
     TypeVar,
     get_type_hints,
 )
 
 from clan_lib.api.util import JSchemaTypeError
-
-log = logging.getLogger(__name__)
+from clan_lib.errors import ClanError
 
 from .serde import dataclass_to_dict, from_dict, sanitize_string
 
+log = logging.getLogger(__name__)
+
+
 __all__ = ["dataclass_to_dict", "from_dict", "sanitize_string"]
 
-from clan_lib.errors import ClanError
 
 T = TypeVar("T")
 
@@ -38,7 +38,7 @@ class ApiError:
 
 
 @dataclass
-class SuccessDataClass(Generic[ResponseDataType]):
+class SuccessDataClass[ResponseDataType]:
     op_key: str
     status: Annotated[Literal["success"], "The status of the response."]
     data: ResponseDataType
@@ -97,22 +97,22 @@ class MethodRegistry:
 
     def register_abstract(self, fn: Callable[..., T]) -> Callable[..., T]:
         @wraps(fn)
-        def wrapper(*args: Any, op_key: str, **kwargs: Any) -> ApiResponse[T]:
+        def wrapper(*args: Any, **kwargs: Any) -> ApiResponse[T]:
             msg = f"""{fn.__name__} - The platform didn't implement this function.
 
 ---
 # Example
 
-The function 'open_file()' depends on the platform.
+The function 'get_system_file()' depends on the platform.
 
-def open_file(file_request: FileRequest) -> str | None:
+def get_system_file(file_request: FileRequest) -> str | None:
     # In GTK we open a file dialog window
     # In Android we open a file picker dialog
     # and so on.
     pass
 
 # At runtime the clan-app must override platform specific functions
-API.register(open_file)
+API.register(get_system_file)
 ---
                 """
             raise NotImplementedError(msg)
@@ -254,6 +254,7 @@ API.register(open_file)
                 "type": "object",
                 "required": ["arguments", "return"],
                 "additionalProperties": False,
+                "description": func.__doc__,
                 "properties": {
                     "return": return_type,
                     "arguments": {
