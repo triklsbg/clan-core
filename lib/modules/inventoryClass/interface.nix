@@ -104,11 +104,11 @@ in
       internal = true;
       visible = false;
     };
-    _legacyModules = lib.mkOption {
-      internal = true;
-      visible = false;
-      default = { };
-    };
+    # _legacyModules = lib.mkOption {
+    #   internal = true;
+    #   visible = false;
+    #   default = { };
+    # };
     noInstanceOptions = lib.mkOption {
       type = types.bool;
       internal = true;
@@ -124,65 +124,65 @@ in
     };
     # ---------------------------
 
-    modules = lib.mkOption {
-      # Don't define the type yet
-      # We manually transform the value with types.deferredModule.merge later to keep them serializable
-      type = types.attrsOf types.raw;
-      default = { };
-      defaultText = "clanModules of clan-core";
-      description = ''
-        A mapping of module names to their path.
+    # modules = lib.mkOption {
+    #   # Don't define the type yet
+    #   # We manually transform the value with types.deferredModule.merge later to keep them serializable
+    #   type = types.attrsOf types.raw;
+    #   default = { };
+    #   defaultText = "clanModules of clan-core";
+    #   description = ''
+    #     A mapping of module names to their path.
+    #
+    #     Each module can be referenced by its `attributeName` in the `inventory.services` attribute set.
+    #
+    #     !!! Important
+    #         Each module MUST fulfill the following requirements to be usable with the inventory:
+    #
+    #         - The module MUST have a `README.md` file with a `description`.
+    #         - The module MUST have at least `features = [ "inventory" ]` in the frontmatter section.
+    #         - The module MUST have a subfolder `roles` with at least one `{roleName}.nix` file.
+    #
+    #         For further information see: [Module Authoring Guide](../../guides/authoring/clanServices/index.md).
+    #
+    #     ???+ example
+    #         ```nix
+    #         clan-core.lib.clan {
+    #             # 1. Add the module to the available inventory modules
+    #             inventory.modules = {
+    #               custom-module = ./modules/my_module;
+    #             };
+    #             # 2. Use the module in the inventory
+    #             inventory.services = {
+    #               custom-module.instance_1 = {
+    #                   roles.default.machines = [ "machineA" ];
+    #               };
+    #             };
+    #         };
+    #         ```
+    #   '';
 
-        Each module can be referenced by its `attributeName` in the `inventory.services` attribute set.
-
-        !!! Important
-            Each module MUST fulfill the following requirements to be usable with the inventory:
-
-            - The module MUST have a `README.md` file with a `description`.
-            - The module MUST have at least `features = [ "inventory" ]` in the frontmatter section.
-            - The module MUST have a subfolder `roles` with at least one `{roleName}.nix` file.
-
-            For further information see: [Module Authoring Guide](../../guides/authoring/clanServices/index.md).
-
-        ???+ example
-            ```nix
-            clan-core.lib.clan {
-                # 1. Add the module to the available inventory modules
-                inventory.modules = {
-                  custom-module = ./modules/my_module;
-                };
-                # 2. Use the module in the inventory
-                inventory.services = {
-                  custom-module.instance_1 = {
-                      roles.default.machines = [ "machineA" ];
-                  };
-                };
-            };
-            ```
-      '';
-
-      apply =
-        moduleSet:
-        let
-          allowedNames = lib.attrNames config._legacyModules;
-        in
-        if builtins.all (moduleName: builtins.elem moduleName allowedNames) (lib.attrNames moduleSet) then
-          moduleSet
-        else
-          lib.warn ''
-            `inventory.modules` will be deprecated soon.
-
-            Please migrate the following modules into `clan.service` modules
-            and register them in `clan.modules`
-
-            ${lib.concatStringsSep "\n" (
-              map (m: "'${m}'") (lib.attrNames (lib.filterAttrs (n: _v: !builtins.elem n allowedNames) moduleSet))
-            )}
-
-            See: https://docs.clan.lol/guides/clanServices/
-            And: https://docs.clan.lol/guides/authoring/clanServices/
-          '' moduleSet;
-    };
+      # apply =
+      #   moduleSet:
+      #   let
+      #     # allowedNames = lib.attrNames config._legacyModules;
+      #   in
+      #   if builtins.all (moduleName: builtins.elem moduleName allowedNames) (lib.attrNames moduleSet) then
+      #     moduleSet
+      #   else
+      #     lib.warn ''
+      #       `inventory.modules` will be deprecated soon.
+      #
+      #       Please migrate the following modules into `clan.service` modules
+      #       and register them in `clan.modules`
+      #
+      #       ${lib.concatStringsSep "\n" (
+      #         map (m: "'${m}'") (lib.attrNames (lib.filterAttrs (n: _v: !builtins.elem n allowedNames) moduleSet))
+      #       )}
+      #
+      #       See: https://docs.clan.lol/guides/clanServices/
+      #       And: https://docs.clan.lol/guides/authoring/clanServices/
+      #     '' moduleSet;
+    # };
 
     assertions = lib.mkOption {
       type = types.listOf types.unspecified;

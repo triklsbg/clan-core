@@ -162,7 +162,7 @@ in
 
   config = {
     inventory.modules = clan-core.clanModules;
-    inventory._legacyModules = clan-core.clanModules;
+    # inventory._legacyModules = clan-core.clanModules;
     inventory.meta = config.meta;
 
     outputs.moduleForMachine = lib.mkMerge [
