@@ -97,6 +97,7 @@ nav:
           - reference/clanServices/packages.md
           - reference/clanServices/sshd.md
           - reference/clanServices/state-version.md
+          - reference/clanServices/syncthing.md
           - reference/clanServices/trusted-nix-caches.md
           - reference/clanServices/users.md
           - reference/clanServices/wifi.md
@@ -135,7 +136,6 @@ nav:
           - reference/clanModules/static-hosts.md
           - reference/clanModules/sunshine.md
           - reference/clanModules/syncthing-static-peers.md
-          - reference/clanModules/syncthing.md
           - reference/clanModules/thelounge.md
           - reference/clanModules/trusted-nix-caches.md
           - reference/clanModules/user-password.md
