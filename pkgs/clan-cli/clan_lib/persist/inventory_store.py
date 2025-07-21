@@ -139,7 +139,7 @@ class InventoryStore:
     def _load_merged_inventory(self) -> InventorySnapshot:
         """
         Loads the evaluated inventory.
-        After all merge operations with eventual nix code in buildClan.
+        After all merge operations with eventual nix code in lib.clan.
 
         Evaluates clanInternals.inventoryClass.inventory with nix. Which is performant.
 
