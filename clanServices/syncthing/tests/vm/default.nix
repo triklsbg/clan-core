@@ -2,7 +2,9 @@
   name = "syncthing";
 
   clan = {
-    # test.useContainers = false;
+
+    test.useContainers = false;
+
     directory = ./.;
     inventory = {
 
@@ -25,6 +27,8 @@
   };
 
   nodes = {
+
+    # peer2.console.keyMap = "colemak";
 
     peer1.services.syncthing.openDefaultPorts = true;
     peer2.services.syncthing.openDefaultPorts = true;

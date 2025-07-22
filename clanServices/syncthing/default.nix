@@ -15,6 +15,7 @@
       {
         options = {
 
+          # TODO is this option even needed or used anywhere?
           id = lib.mkOption {
             description = ''
               The ID of the machine.
@@ -52,26 +53,26 @@
               "folder2"
             ];
           };
-
         };
       };
 
     perInstance =
       {
-
         # instanceName,
         roles,
         settings,
         ...
       }:
-
       {
         nixosModule =
           {
             ...
           }:
           {
-            _module.args = { inherit settings roles; };
+            _module.args = {
+              inherit settings roles;
+              introducerID = null;
+            };
             imports = [
               ./shared.nix
             ];
@@ -85,6 +86,7 @@
       {
         options = {
 
+          # TODO is this option even needed or used anywhere?
           id = lib.mkOption {
             description = ''
               The ID of the machine.
@@ -128,33 +130,45 @@
 
     perInstance =
       {
-
         # instanceName,
         roles,
         settings,
         ...
       }:
-
       {
         nixosModule =
           {
+            lib,
+            config,
             ...
           }:
-
           {
-            _module.args = { inherit settings roles; };
+            _module.args =
+
+              let
+                introducer = builtins.head (lib.attrNames roles.introducer.machines);
+
+                introducerIDPath =
+                  if settings.introducer == null then
+                    "${config.clan.core.settings.directory}/vars/per-machine/${introducer}/syncthing/id/value"
+                  else
+                    "${config.clan.core.settings.directory}/vars/per-machine/${settings.introducer}/syncthing/id/value";
+
+                introducerID = lib.strings.removeSuffix "\n" (
+                  if builtins.pathExists introducerIDPath then
+                    builtins.readFile introducerIDPath
+                  else
+                    throw "${introducerIDPath} does not exists. Please run `clan vars generate ${introducer}` to generate the introducer device id"
+                );
+              in
+              {
+                inherit settings roles introducerID;
+              };
+
             imports = [
               ./shared.nix
             ];
-
-            # clan.syncthing.introducer = lib.strings.removeSuffix "\n" (
-            #   if builtins.pathExists introducerId then
-            #     builtins.readFile introducerId
-            #   else
-            #     throw "${introducerId} does not exists. Please run `clan vars generate ${introducer}` to generate the introducer device id"
-            # );
           };
       };
   };
-
 }

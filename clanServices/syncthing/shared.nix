@@ -3,6 +3,7 @@
   pkgs,
   lib,
   settings,
+  introducerID,
   ...
 }:
 {
@@ -41,8 +42,8 @@
       services.syncthing = {
         enable = true;
 
-        overrideFolders = lib.mkDefault (if (settings.introducer == null) then true else false);
-        overrideDevices = lib.mkDefault (if (settings.introducer == null) then true else false);
+        overrideFolders = lib.mkDefault (if (introducerID == null) then true else false);
+        overrideDevices = lib.mkDefault (if (introducerID == null) then true else false);
 
         key = lib.mkDefault config.clan.core.vars.generators.syncthing.files."key".path or null;
         cert = lib.mkDefault config.clan.core.vars.generators.syncthing.files."cert".path or null;
@@ -55,13 +56,13 @@
           devices =
             { }
             // (
-              if (settings.introducer == null) then
+              if (introducerID == null) then
                 { }
               else
                 {
-                  "${settings.introducer}" = {
+                  "${introducerID}" = {
                     name = "introducer";
-                    id = settings.introducer;
+                    id = introducerID;
                     introducer = true;
                     autoAcceptFolders = true;
                   };
