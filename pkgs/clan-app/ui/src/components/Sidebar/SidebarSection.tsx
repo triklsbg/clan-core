@@ -3,6 +3,7 @@ import "./SidebarSection.css";
 import { Typography } from "@/src/components/Typography/Typography";
 import { Button as KButton } from "@kobalte/core/button";
 import Icon from "../Icon/Icon";
+import cx from "classnames";
 
 export interface SidebarSectionProps {
   title: string;
@@ -20,7 +21,7 @@ export const SidebarSection = (props: SidebarSectionProps) => {
   };
 
   return (
-    <div class="sidebar-section">
+    <div class={cx("sidebar-section", { editing: editing() })}>
       <div class="header">
         <Typography
           hierarchy="label"
