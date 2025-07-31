@@ -78,10 +78,11 @@ export const MachineTags = (props: MachineTagsProps) => {
     sortedAndUniqueOptions([...staticOptions, ...defaultValue]),
   );
 
-
   const addOptionAndSelect = (option: MachineTag) => {
     // add to the list of available options first
-    setAvailableOptions(sortedAndUniqueOptions([...availableOptions(), option]));
+    setAvailableOptions(
+      sortedAndUniqueOptions([...availableOptions(), option]),
+    );
 
     // update the selected options
     setSelectedOptions(sortedAndUniqueOptions([...selectedOptions(), option]));

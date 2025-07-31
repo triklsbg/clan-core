@@ -25,7 +25,7 @@ export const Machine = (props: RouteSectionProps) => {
         <SectionTags {...sectionProps} />
       </SidebarPane>
     );
-  }
+  };
 
   return (
     <Show when={useMachineName()} keyed>

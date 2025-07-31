@@ -44,8 +44,14 @@ export const Default: Story = {
         <SidebarSectionForm
           title="General"
           schema={v.object({
-            firstName: v.pipe(v.string(), v.nonEmpty("Please enter a first name.")),
-            lastName: v.pipe(v.string(), v.nonEmpty("Please enter a last name.")),
+            firstName: v.pipe(
+              v.string(),
+              v.nonEmpty("Please enter a first name."),
+            ),
+            lastName: v.pipe(
+              v.string(),
+              v.nonEmpty("Please enter a last name."),
+            ),
             bio: v.string(),
             shareProfile: v.optional(v.boolean()),
           })}

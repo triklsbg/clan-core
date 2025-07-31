@@ -25,7 +25,6 @@ export interface SectionGeneralProps {
 }
 
 export const SectionGeneral = (props: SectionGeneralProps) => {
-
   const machineQuery = props.machineQuery;
 
   const initialValues = () => {
