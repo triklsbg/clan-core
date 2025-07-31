@@ -21,8 +21,6 @@ import {
   splitProps,
 } from "solid-js";
 import { Tag } from "@/src/components/Tag/Tag";
-import { PolymorphicProps } from "@kobalte/core/polymorphic";
-import { TextFieldInputProps } from "@kobalte/core/text-field";
 
 export type ComboboxProps<Option, OptGroup = never> = FieldProps &
   KComboboxRootOptions<Option, OptGroup> & {

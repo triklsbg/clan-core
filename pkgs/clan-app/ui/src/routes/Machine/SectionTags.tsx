@@ -1,7 +1,4 @@
 import * as v from "valibot";
-import { TextInput } from "@/src/components/Form/TextInput";
-import { Divider } from "@/src/components/Divider/Divider";
-import { TextArea } from "@/src/components/Form/TextArea";
 import { Show, splitProps } from "solid-js";
 import { Machine } from "@/src/hooks/queries";
 import { callApi } from "@/src/hooks/api";
