@@ -16,20 +16,6 @@ import { MachineTags } from "@/src/components/Form/MachineTags";
 
 type Story = StoryObj<SidebarPaneProps>;
 
-const generalSchema = v.object({
-  firstName: v.pipe(v.string(), v.nonEmpty("Please enter a first name.")),
-  lastName: v.pipe(v.string(), v.nonEmpty("Please enter a last name.")),
-  bio: v.string(),
-  shareProfile: v.optional(v.boolean()),
-});
-
-const tagsSchema = v.object({
-  tags: v.pipe(v.array(v.string()), v.nonEmpty()),
-});
-
-
-const clanURI = "/home/brian/clans/my-clan";
-
 const profiles = {
   ron: {
     firstName: "Ron",
@@ -57,7 +43,12 @@ export const Default: Story = {
       <>
         <SidebarSectionForm
           title="General"
-          schema={generalSchema}
+          schema={v.object({
+            firstName: v.pipe(v.string(), v.nonEmpty("Please enter a first name.")),
+            lastName: v.pipe(v.string(), v.nonEmpty("Please enter a last name.")),
+            bio: v.string(),
+            shareProfile: v.optional(v.boolean()),
+          })}
           initialValues={profiles.ron}
           onSubmit={async () => {
             console.log("saving general");
@@ -130,30 +121,18 @@ export const Default: Story = {
             </div>
           )}
         </SidebarSectionForm>
-        {/* todo fix tags component */}
         <SidebarSectionForm
           title="Tags"
-          schema={tagsSchema}
+          schema={v.object({
+            tags: v.pipe(v.array(v.string()), v.nonEmpty()),
+          })}
           initialValues={profiles.ron}
           onSubmit={async () => {
             console.log("saving tags");
           }}
         >
           {({ editing, Field }) => (
-            <Field name="tags"
-              transform={(value, event) => {
-                let result: string[] = []
-
-                const select = event.target as HTMLSelectElement;
-                for (const option of select.options) {
-                  if (option.selected) {
-                    result = [...result, option.value]
-                  }
-                }
-
-                return result;
-              }}
-            >
+            <Field name="tags" type="string[]">
               {(field, input) => (
                 <MachineTags
                   {...splitProps(field, ["value"])[1]}
