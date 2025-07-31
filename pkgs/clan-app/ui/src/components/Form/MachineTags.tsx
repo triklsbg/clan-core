@@ -75,16 +75,17 @@ export const MachineTags = (props: MachineTagsProps) => {
     sortedAndUniqueOptions([...staticOptions, ...defaultValue]),
   );
 
-
   const _setSelectedOptions = (options: MachineTag[] | null) => {
+    console.log("onChange called", options)
     if (options === null) setSelectedOptions([...staticOptions]);
 
     setSelectedOptions(
-      sortedOptions(uniqueOptions([...staticOptions, ...(options || [])])),
+      sortedAndUniqueOptions([...staticOptions, ...(options || [])])
     );
   };
 
   const addSelectedOption = (option: MachineTag) => {
+    console.log("Adding option", option)
     // ensure the new selected option exists in the list of available options
     setAvailableOptions(sortedAndUniqueOptions([...availableOptions(), option]));
 

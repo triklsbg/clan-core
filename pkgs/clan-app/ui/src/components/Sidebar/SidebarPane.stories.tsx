@@ -22,7 +22,7 @@ const profiles = {
     lastName: "Burgundy",
     bio: "It's actually an optical illusion, it's the pattern on the pants.",
     shareProfile: true,
-    tags: ["All", "Home Server", "Backup", "Random"],
+    tags: ["all", "home Server", "backup", "random"],
   },
 };
 
@@ -127,8 +127,8 @@ export const Default: Story = {
             tags: v.pipe(v.array(v.string()), v.nonEmpty()),
           })}
           initialValues={profiles.ron}
-          onSubmit={async () => {
-            console.log("saving tags");
+          onSubmit={async (values) => {
+            console.log("saving tags", values);
           }}
         >
           {({ editing, Field }) => (
