@@ -16,13 +16,17 @@ import { MachineTags } from "@/src/components/Form/MachineTags";
 
 type Story = StoryObj<SidebarPaneProps>;
 
-const schema = v.object({
+const generalSchema = v.object({
   firstName: v.pipe(v.string(), v.nonEmpty("Please enter a first name.")),
   lastName: v.pipe(v.string(), v.nonEmpty("Please enter a last name.")),
   bio: v.string(),
   shareProfile: v.optional(v.boolean()),
+});
+
+const tagsSchema = v.object({
   tags: v.pipe(v.array(v.string()), v.nonEmpty()),
 });
+
 
 const clanURI = "/home/brian/clans/my-clan";
 
@@ -53,7 +57,7 @@ export const Default: Story = {
       <>
         <SidebarSectionForm
           title="General"
-          schema={schema}
+          schema={generalSchema}
           initialValues={profiles.ron}
           onSubmit={async () => {
             console.log("saving general");
@@ -129,7 +133,7 @@ export const Default: Story = {
         {/* todo fix tags component */}
         <SidebarSectionForm
           title="Tags"
-          schema={schema}
+          schema={tagsSchema}
           initialValues={profiles.ron}
           onSubmit={async () => {
             console.log("saving tags");
@@ -138,9 +142,6 @@ export const Default: Story = {
           {({ editing, Field }) => (
             <Field name="tags"
               transform={(value, event) => {
-                console.log("Value", value)
-                console.log("event", event)
-
                 let result: string[] = []
 
                 const select = event.target as HTMLSelectElement;
