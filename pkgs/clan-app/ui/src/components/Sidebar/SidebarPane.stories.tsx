@@ -146,6 +146,7 @@ export const Default: Story = {
                   readOnly={!editing}
                   orientation="horizontal"
                   multiple
+                  defaultValue={[{ value: "Foo"}, {value: "bar"}, {value: "baz"}]}
                 />
               )}
             </Field>
