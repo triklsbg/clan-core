@@ -4,7 +4,7 @@ import {
   ComboboxRootProps,
 } from "@kobalte/core/combobox";
 import { FieldProps } from "./Field";
-import { Accessor, createEffect, createSignal, For, Show } from "solid-js";
+import { ComponentProps, createEffect, createSignal, For, Show } from "solid-js";
 import Icon from "../Icon/Icon";
 import cx from "classnames";
 import { Typography } from "@/src/components/Typography/Typography";
@@ -12,7 +12,6 @@ import {
   ComboboxItem,
   ComboboxItemIndicator,
   ComboboxItemLabel,
-  ComboboxProps,
 } from "@/src/components/Form/Combobox";
 import { a as CollectionNode } from "@kobalte/core/dist/types-f8ae18e5";
 import { Tag } from "@/src/components/Tag/Tag";
@@ -26,7 +25,9 @@ interface MachineTag {
   disabled?: boolean;
 }
 
-export type MachineTagsProps = FieldProps & ComboboxRootProps<MachineTag> & {};
+export type MachineTagsProps = FieldProps & ComboboxRootProps<MachineTag> & {
+  input: ComponentProps<"select">
+};
 
 const uniqueOptions = (options: MachineTag[]) => {
   const record: Record<string, MachineTag> = {};
@@ -101,8 +102,8 @@ export const MachineTags = (props: MachineTagsProps) => {
   const removeSelectedOption = (option: MachineTag) => {
     setSelectedOptions(
       selectedOptions().filter((o) => o.value !== option.value),
-    )
-  }
+    );
+  };
 
   createEffect(() => {
     console.log("selectedOptions", selectedOptions());
@@ -156,7 +157,7 @@ export const MachineTags = (props: MachineTagsProps) => {
           {...props}
         />
 
-        {/*<KCombobox.HiddenSelect {...props.input} />*/}
+        <KCombobox.HiddenSelect {...props.input} />
 
         <Combobox.Control<MachineTag> class="control">
           <div class="selected-options">
