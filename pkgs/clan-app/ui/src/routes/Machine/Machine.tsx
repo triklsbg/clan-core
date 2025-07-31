@@ -15,12 +15,8 @@ export const Machine = (props: RouteSectionProps) => {
     navigateToClan(navigate, clanURI);
   };
 
-  const machineName = useMachineName();
-  const machineQuery = useMachineQuery(clanURI, machineName);
-
   const sidebarPane = (machineName: string) => {
     const machineQuery = useMachineQuery(clanURI, machineName);
-
     const sectionProps = { clanURI, machineName, machineQuery };
 
     return (
