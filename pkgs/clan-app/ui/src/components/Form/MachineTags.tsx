@@ -26,7 +26,7 @@ export type MachineTagsProps = FieldProps & {
 };
 
 // tags which are applied to all machines and cannot be removed
-const staticOptions = [{ value: "All", disabled: true }];
+const staticOptions = [{ value: "all", disabled: true }];
 
 const uniqueOptions = (options: MachineTag[]) => {
   const record: Record<string, MachineTag> = {};
