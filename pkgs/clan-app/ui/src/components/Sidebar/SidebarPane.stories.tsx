@@ -12,7 +12,6 @@ import { SidebarSectionForm } from "@/src/components/Sidebar/SidebarSectionForm"
 import * as v from "valibot";
 import { splitProps } from "solid-js";
 import { Typography } from "@/src/components/Typography/Typography";
-import { Combobox } from "../Form/Combobox";
 import { MachineTags } from "@/src/components/Form/MachineTags";
 
 type Story = StoryObj<SidebarPaneProps>;
@@ -22,7 +21,7 @@ const schema = v.object({
   lastName: v.pipe(v.string(), v.nonEmpty("Please enter a last name.")),
   bio: v.string(),
   shareProfile: v.optional(v.boolean()),
-  tags: v.pipe(v.optional(v.array(v.string()))),
+  tags: v.pipe(v.array(v.string()), v.nonEmpty()),
 });
 
 const clanURI = "/home/brian/clans/my-clan";
@@ -133,20 +132,37 @@ export const Default: Story = {
           schema={schema}
           initialValues={profiles.ron}
           onSubmit={async () => {
-            console.log("saving general");
+            console.log("saving tags");
           }}
         >
           {({ editing, Field }) => (
-            <Field name="tags">
+            <Field name="tags"
+              transform={(value, event) => {
+                console.log("Value", value)
+                console.log("event", event)
+
+                let result: string[] = []
+
+                const select = event.target as HTMLSelectElement;
+                for (const option of select.options) {
+                  if (option.selected) {
+                    result = [...result, option.value]
+                  }
+                }
+
+                return result;
+              }}
+            >
               {(field, input) => (
                 <MachineTags
+                  {...splitProps(field, ["value"])[1]}
                   size="s"
                   inverted
                   required
                   readOnly={!editing}
                   orientation="horizontal"
-                  multiple
-                  defaultValue={[{ value: "Foo"}, {value: "bar"}, {value: "baz"}]}
+                  defaultValue={field.value}
+                  input={input}
                 />
               )}
             </Field>

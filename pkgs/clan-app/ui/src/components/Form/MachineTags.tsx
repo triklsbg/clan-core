@@ -1,32 +1,28 @@
-import {
-  Combobox as KCombobox,
-  Combobox,
-  ComboboxRootProps,
-} from "@kobalte/core/combobox";
+import { Combobox } from "@kobalte/core/combobox";
 import { FieldProps } from "./Field";
-import { ComponentProps, createEffect, createSignal, For, Show } from "solid-js";
+import { ComponentProps, createSignal, For, Show, splitProps } from "solid-js";
 import Icon from "../Icon/Icon";
 import cx from "classnames";
 import { Typography } from "@/src/components/Typography/Typography";
-import {
-  ComboboxItem,
-  ComboboxItemIndicator,
-  ComboboxItemLabel,
-} from "@/src/components/Form/Combobox";
-import { a as CollectionNode } from "@kobalte/core/dist/types-f8ae18e5";
 import { Tag } from "@/src/components/Tag/Tag";
 
 import "./MachineTags.css";
 import { Label } from "@/src/components/Form/Label";
 import { Orienter } from "@/src/components/Form/Orienter";
+import { CollectionNode } from "@kobalte/core";
 
 interface MachineTag {
   value: string;
   disabled?: boolean;
 }
 
-export type MachineTagsProps = FieldProps & ComboboxRootProps<MachineTag> & {
-  input: ComponentProps<"select">
+export type MachineTagsProps = FieldProps & {
+  input: ComponentProps<"select">;
+  name: string;
+  readOnly?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  defaultValue?: string[];
 };
 
 const uniqueOptions = (options: MachineTag[]) => {
@@ -46,33 +42,34 @@ const sortedOptions = (options: MachineTag[]) => {
 
 const ItemComponent = (props: { item: CollectionNode<MachineTag> }) => {
   return (
-    <ComboboxItem item={props.item} class="item">
-      <ComboboxItemLabel>
+    <Combobox.Item item={props.item} class="item">
+      <Combobox.ItemLabel>
         <Typography hierarchy="body" size="xs" weight="bold">
           {props.item.textValue}
         </Typography>
-      </ComboboxItemLabel>
-      <ComboboxItemIndicator class="item-indicator">
+      </Combobox.ItemLabel>
+      <Combobox.ItemIndicator class="item-indicator">
         <Icon icon="Checkmark" />
-      </ComboboxItemIndicator>
-    </ComboboxItem>
+      </Combobox.ItemIndicator>
+    </Combobox.Item>
   );
 };
 
 export const MachineTags = (props: MachineTagsProps) => {
+  console.log("input", props.input);
+
   // options which are applied to all machines and cannot be interacted with
   const alwaysOptions = [{ value: "All", disabled: true }];
 
-  const [selectedOptions, setSelectedOptions] = createSignal<MachineTag[]>([
+  const defaultValue = (props.defaultValue || []).map((value) => ({ value }));
+
+  const [selectedOptions, setSelectedOptions] = createSignal<MachineTag[]>(sortedOptions(uniqueOptions([
     ...alwaysOptions,
-    ...((props.defaultValue as MachineTag[]) || []),
-  ]);
+    ...defaultValue,
+  ])));
 
   const [availableOptions, setAvailableOptions] = createSignal<MachineTag[]>(
-    sortedOptions([
-      ...alwaysOptions,
-      ...((props.defaultValue as MachineTag[]) || []),
-    ]),
+    sortedOptions([...alwaysOptions, ...defaultValue]),
   );
 
   const _setAvailableOptions = (options: MachineTag[] | null) => {
@@ -105,11 +102,6 @@ export const MachineTags = (props: MachineTagsProps) => {
     );
   };
 
-  createEffect(() => {
-    console.log("selectedOptions", selectedOptions());
-    console.log("availableOptions", availableOptions());
-  });
-
   const align = () => {
     if (props.readOnly) {
       return "center";
@@ -139,7 +131,7 @@ export const MachineTags = (props: MachineTagsProps) => {
         inverted: props.inverted,
         ghost: props.ghost,
       })}
-      {...props}
+      {...splitProps(props, ["defaultValue"])[1]}
       value={selectedOptions()}
       options={availableOptions()}
       optionValue="value"
@@ -157,7 +149,7 @@ export const MachineTags = (props: MachineTagsProps) => {
           {...props}
         />
 
-        <KCombobox.HiddenSelect {...props.input} />
+        <Combobox.HiddenSelect {...props.input} multiple />
 
         <Combobox.Control<MachineTag> class="control">
           <div class="selected-options">
