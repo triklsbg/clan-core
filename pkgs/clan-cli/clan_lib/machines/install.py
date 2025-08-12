@@ -191,7 +191,8 @@ def run_machine_install(opts: InstallOptions, target_host: Remote) -> None:
             cmd = nix_shell(
                 [
                     "nixos-anywhere",
-                    *wrapper_cmd,
+                    "tor",
+                    "torsocks",
                 ],
                 [*wrapper_cmd, *cmd],
             )
