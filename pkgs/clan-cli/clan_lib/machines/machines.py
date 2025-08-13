@@ -5,8 +5,6 @@ from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
-from clan_cli.facts import public_modules as facts_public_modules
-from clan_cli.facts import secret_modules as facts_secret_modules
 from clan_cli.vars._types import StoreBase
 
 from clan_lib.api import API
@@ -83,18 +81,6 @@ class Machine:
         return self.flake.select(
             f'{self._class_}Configurations."{self.name}".pkgs.hostPlatform.system'
         )
-
-    @cached_property
-    def secret_facts_store(self) -> facts_secret_modules.SecretStoreBase:
-        secret_module = self.select("config.clan.core.facts.secretModule")
-        module = importlib.import_module(secret_module)
-        return module.SecretStore(machine=self)
-
-    @cached_property
-    def public_facts_store(self) -> facts_public_modules.FactStoreBase:
-        public_module = self.select("config.clan.core.facts.publicModule")
-        module = importlib.import_module(public_module)
-        return module.FactStore(machine=self)
 
     @cached_property
     def secret_vars_store(self) -> StoreBase:

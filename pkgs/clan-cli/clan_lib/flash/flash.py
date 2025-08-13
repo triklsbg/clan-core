@@ -6,7 +6,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Literal
 
-from clan_cli.facts.generate import generate_facts
 from clan_cli.vars.generate import generate_vars
 from clan_cli.vars.upload import populate_secret_vars
 
@@ -77,7 +76,6 @@ def run_machine_flash(
             extra_args = []
         system_config_nix: dict[str, Any] = {}
 
-        generate_facts([machine])
         generate_vars([machine])
 
         if system_config.language:
@@ -131,7 +129,6 @@ def run_machine_flash(
                 local_dir = tmpdir / upload_dir
 
             local_dir.mkdir(parents=True)
-            machine.secret_facts_store.upload(local_dir)
             populate_secret_vars(machine, local_dir)
             disko_install = []
 

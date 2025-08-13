@@ -116,7 +116,6 @@ nav:
           - Overview: reference/cli/index.md
 
           - reference/cli/backups.md
-          - reference/cli/facts.md
           - reference/cli/flakes.md
           - reference/cli/flash.md
           - reference/cli/machines.md

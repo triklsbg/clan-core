@@ -19,7 +19,6 @@ from clan_lib.machines.machines import Machine
 from clan_lib.nix import nix_shell
 
 from clan_cli.completions import add_dynamic_completer, complete_machines
-from clan_cli.facts.generate import generate_facts
 from clan_cli.qemu.qga import QgaSession
 from clan_cli.qemu.qmp import QEMUMonitorProtocol
 from clan_cli.vars.generate import generate_vars
@@ -84,10 +83,7 @@ def get_secrets(
     secrets_dir = tmpdir / "secrets"
     secrets_dir.mkdir(parents=True, exist_ok=True)
 
-    generate_facts([machine])
     generate_vars([machine])
-
-    machine.secret_facts_store.upload(secrets_dir)
     populate_secret_vars(machine, secrets_dir)
     return secrets_dir
 

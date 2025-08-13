@@ -5,7 +5,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 
-from clan_cli.facts.generate import generate_facts
 from clan_cli.machines.hardware import HardwareConfig
 from clan_cli.vars.generate import generate_vars
 
@@ -87,7 +86,6 @@ def run_machine_install(opts: InstallOptions, target_host: Remote) -> None:
 
     # Notify the UI about what we are doing
     notify_install_step("generators")
-    generate_facts([machine])
     generate_vars([machine])
 
     with (
@@ -100,7 +98,6 @@ def run_machine_install(opts: InstallOptions, target_host: Remote) -> None:
 
         # Notify the UI about what we are doing
         notify_install_step("upload-secrets")
-        machine.secret_facts_store.upload(upload_dir)
         machine.secret_vars_store.populate_dir(
             machine.name, upload_dir, phases=["activation", "users", "services"]
         )

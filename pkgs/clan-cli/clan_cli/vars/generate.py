@@ -16,7 +16,6 @@ from clan_cli.completions import (
     complete_services_for_machine,
 )
 from clan_cli.vars._types import StoreBase
-from clan_cli.vars.migration import check_can_migrate, migrate_files
 from clan_lib.api import API
 from clan_lib.cmd import RunOpts, run
 from clan_lib.errors import ClanError
@@ -510,17 +509,14 @@ def _generate_vars_for_machine(
 ) -> None:
     _ensure_healthy(machine=machine, generators=generators)
     for generator in generators:
-        if check_can_migrate(machine, generator):
-            migrate_files(machine, generator)
-        else:
-            _execute_generator(
-                machine=machine,
-                generator=generator,
-                secret_vars_store=machine.secret_vars_store,
-                public_vars_store=machine.public_vars_store,
-                prompt_values=all_prompt_values.get(generator.name, {}),
-                no_sandbox=no_sandbox,
-            )
+        _execute_generator(
+            machine=machine,
+            generator=generator,
+            secret_vars_store=machine.secret_vars_store,
+            public_vars_store=machine.public_vars_store,
+            prompt_values=all_prompt_values.get(generator.name, {}),
+            no_sandbox=no_sandbox,
+        )
 
 
 @API.register
