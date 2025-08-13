@@ -5,10 +5,10 @@ import json
 import logging
 from typing import Any
 
-from clan_cli.clan.inspect import FlakeConfig, inspect_flake
 from clan_lib.dirs import user_history_file
 from clan_lib.errors import ClanError
 from clan_lib.flake import Flake
+from clan_lib.machines.machines import Machine
 from clan_lib.locked_open import read_history_file, write_history_file
 from clan_lib.machines.list import list_machines
 
@@ -20,14 +20,15 @@ log = logging.getLogger(__name__)
 @dataclasses.dataclass
 class HistoryEntry:
     last_used: str
-    flake: FlakeConfig
+    machine: Machine
     settings: dict[str, Any] = dataclasses.field(default_factory=dict)
 
     @classmethod
     def from_json(cls: type["HistoryEntry"], data: dict[str, Any]) -> "HistoryEntry":
         return cls(
             last_used=data["last_used"],
-            flake=FlakeConfig.from_json(data["flake"]),
+            # TODO: This needs to be fixed, if we every spin up the vm Manager again
+            machine=Machine(data["name"], Flake(data["flake"])),
             settings=data.get("settings", {}),
         )
 
@@ -66,9 +67,8 @@ def list_history() -> list[HistoryEntry]:
 
 
 def new_history_entry(url: str, machine: str) -> HistoryEntry:
-    flake = inspect_flake(url, machine)
     return HistoryEntry(
-        flake=flake,
+        machine=Machine(machine, Flake(url)),
         last_used=datetime.datetime.now(tz=datetime.UTC).isoformat(),
     )
 
@@ -96,8 +96,8 @@ def _add_maschine_to_history_list(
 ) -> HistoryEntry:
     for new_entry in entries:
         if (
-            new_entry.flake.flake_url == str(uri_path)
-            and new_entry.flake.flake_attr == uri_machine
+            new_entry.machine.flake.path == str(uri_path)
+            and new_entry.machine.flake.path == uri_machine
         ):
             new_entry.last_used = datetime.datetime.now(tz=datetime.UTC).isoformat()
             return new_entry
@@ -117,7 +117,7 @@ def add_history_command(args: argparse.Namespace) -> None:
 def list_history_command(args: argparse.Namespace) -> None:
     res: dict[str, list[HistoryEntry]] = {}
     for history_entry in list_history():
-        url = str(history_entry.flake.flake_url)
+        url = str(history_entry.machine.flake.path)
         if res.get(url) is None:
             res[url] = []
         res[url].append(history_entry)
@@ -127,7 +127,7 @@ def list_history_command(args: argparse.Namespace) -> None:
         for entry in entries:
             d = datetime.datetime.fromisoformat(entry.last_used)
             last_used = d.strftime("%d/%m/%Y %H:%M:%S")
-            print(f"  {entry.flake.flake_attr} ({last_used})")
+            print(f"  {entry.machine} ({last_used})")
 
 
 def parse_args() -> argparse.Namespace:
