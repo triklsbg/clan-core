@@ -1,3 +1,4 @@
+{ self }:
 /*
   There are two roles: peers and controllers:
     - Every controller has an endpoint set
@@ -67,6 +68,7 @@ let
       ...
     }:
     {
+
       networking.extraHosts =
         let
           domain = if settings.domain == null then instanceName else settings.domain;
@@ -169,6 +171,22 @@ in
         ...
       }:
       {
+        exports.networking.peers.${machine.name}.host.plain =
+          let
+            prefix =
+              if
+                builtins.pathExists (
+                  self + "/vars/per-machine/${machine.name}/wireguard-network-${instanceName}/prefix/value"
+                )
+              then
+                builtins.readFile (
+                  self + "/vars/per-machine/${machine.name}/wireguard-network-${instanceName}/prefix/value"
+                )
+              else
+                throw "path does not exist";
+          in
+          prefix + "::1";
+
         # Set default domain to instanceName
 
         # Peers connect to all controllers
@@ -404,6 +422,7 @@ in
   perMachine =
     { instances, machine, ... }:
     {
+
       nixosModule =
         { pkgs, lib, ... }:
         let
@@ -424,6 +443,7 @@ in
           );
         in
         {
+
           # Add assertions for role conflicts
           assertions = lib.forEach machineRoleConflicts (conflict: {
             assertion = false;
