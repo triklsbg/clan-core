@@ -1,34 +1,26 @@
+This guide provides an example setup for a single-disk ZFS system with native
+encryption, accessible for decryption remotely.
 
-This guide provides an example setup for a single-disk ZFS system with native encryption, accessible for decryption remotely.
+!!! Warning This configuration only applies to `systemd-boot` enabled systems
+and **requires** UEFI booting.
 
-!!! Warning
-    This configuration only applies to `systemd-boot` enabled systems and **requires** UEFI booting.
+Replace the highlighted lines with your own disk-id. You can find our your
+disk-id by executing:
 
-
-Replace the highlighted lines with your own disk-id.
-You can find our your disk-id by executing:
 ```bash
 lsblk --output NAME,ID-LINK,FSTYPE,SIZE,MOUNTPOINT
 ```
 
+=== "**Single Disk**" Below is the configuration for `disko.nix`
+`nix hl_lines="13 53"       --8<-- "docs/code-examples/disko-single-disk.nix"     `
 
-=== "**Single Disk**"
-    Below is the configuration for `disko.nix`
-    ```nix hl_lines="13 53"
-      --8<-- "docs/code-examples/disko-single-disk.nix"
-    ```
+=== "**Raid 1**" Below is the configuration for `disko.nix`
+`nix hl_lines="13 53 54"       --8<-- "docs/code-examples/disko-raid.nix"     `
 
+Below is the configuration for `initrd.nix`. Replace `<yourkey>` with your ssh
+public key. Replace `kernelModules` with the ethernet module loaded one on your
+target machine.
 
-
-=== "**Raid 1**"
-    Below is the configuration for `disko.nix`
-    ```nix hl_lines="13 53 54"
-      --8<-- "docs/code-examples/disko-raid.nix"
-    ```
-
-Below is the configuration for `initrd.nix`.
-Replace `<yourkey>` with your ssh public key.
-Replace `kernelModules` with the ethernet module loaded one on your target machine.
 ```nix hl_lines="18 29"
 {config, pkgs, ...}:
 
@@ -65,7 +57,8 @@ Replace `kernelModules` with the ethernet module loaded one on your target machi
 
 ## Copying SSH Public Key
 
-Before starting the installation process, ensure that the SSH public key is copied to the NixOS installer.
+Before starting the installation process, ensure that the SSH public key is
+copied to the NixOS installer.
 
 1. Copy your public SSH key to the installer, if it has not been copied already:
 
@@ -93,7 +86,8 @@ nano /tmp/secret.key
 blkdiscard /dev/disk/by-id/<installdisk>
 ```
 
-4. Run `clan` machines install, only running kexec and disko, with the following command:
+4. Run `clan` machines install, only running kexec and disko, with the following
+   command:
 
 ```bash
 clan machines install gchq-local --target-host root@nixos-installer --phases kexec,disko
@@ -119,25 +113,29 @@ zfs set keylocation=prompt zroot/root
 CTRL+D
 ```
 
-4. Locally generate ssh host keys. You only need to generate ones for the algorithms you're using in `authorizedKeys`.
+4. Locally generate ssh host keys. You only need to generate ones for the
+   algorithms you're using in `authorizedKeys`.
 
 ```bash
 ssh-keygen -q -N "" -C "" -t ed25519 -f ./initrd_host_ed25519_key
 ssh-keygen -q -N "" -C "" -t rsa -b 4096 -f ./initrd_host_rsa_key
 ```
 
-5. Securely copy your local initrd ssh host keys to the installer's `/mnt` directory:
+5. Securely copy your local initrd ssh host keys to the installer's `/mnt`
+   directory:
 
 ```bash
 scp ./initrd_host* root@nixos-installer.local:/mnt/var/lib/
 ```
 
 6. Install nixos to the mounted partitions
+
 ```bash
 clan machines install gchq-local --target-host root@nixos-installer --phases install
 ```
 
-7. After the installation process, unmount `/mnt/boot`, change the ZFS mountpoints and unmount all the ZFS volumes by exporting the zpool:
+7. After the installation process, unmount `/mnt/boot`, change the ZFS
+   mountpoints and unmount all the ZFS volumes by exporting the zpool:
 
 ```bash
 umount /mnt/boot
@@ -164,6 +162,9 @@ ssh -p 7172 root@192.168.178.141
 systemd-tty-ask-password-agent
 ```
 
-After completing these steps, your NixOS should be successfully installed and ready for use.
+After completing these steps, your NixOS should be successfully installed and
+ready for use.
 
-**Note:** Replace `root@nixos-installer.local` and `192.168.178.141` with the appropriate user and IP addresses for your setup. Also, adjust `<SYS_PATH>` to reflect the correct system path for your environment.
+**Note:** Replace `root@nixos-installer.local` and `192.168.178.141` with the
+appropriate user and IP addresses for your setup. Also, adjust `<SYS_PATH>` to
+reflect the correct system path for your environment.

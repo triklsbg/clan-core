@@ -1,7 +1,10 @@
----
-template: options.html
-hide:
-  - navigation
-  - toc
----
+______________________________________________________________________
+
+template: options.html hide:
+
+- navigation
+- toc
+
+______________________________________________________________________
+
 <redoc src="/openapi.json" />

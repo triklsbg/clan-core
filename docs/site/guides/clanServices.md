@@ -1,16 +1,22 @@
 # Using `clanServices`
 
-Clan's `clanServices` system is a composable way to define and deploy services across machines.
+Clan's `clanServices` system is a composable way to define and deploy services
+across machines.
 
-This guide shows how to **instantiate** a `clanService`, explains how service definitions are structured in your inventory, and how to pick or create services from modules exposed by flakes.
+This guide shows how to **instantiate** a `clanService`, explains how service
+definitions are structured in your inventory, and how to pick or create services
+from modules exposed by flakes.
 
-The term **Multi-host-modules** was introduced previously in the [nixus repository](https://github.com/infinisil/nixus) and represents a similar concept.
+The term **Multi-host-modules** was introduced previously in the
+[nixus repository](https://github.com/infinisil/nixus) and represents a similar
+concept.
 
----
+______________________________________________________________________
 
 ## Overview
 
-Services are used in `inventory.instances`, and then they attach to *roles* and *machines* — meaning you decide which machines run which part of the service.
+Services are used in `inventory.instances`, and then they attach to *roles* and
+*machines* — meaning you decide which machines run which part of the service.
 
 For example:
 
@@ -25,15 +31,18 @@ inventory.instances = {
 }
 ```
 
-This says: “Run borgbackup as a *client* on my *laptop* and *server1*, and as a *server* on *backup-box*.”
+This says: “Run borgbackup as a *client* on my *laptop* and *server1*, and as a
+*server* on *backup-box*.”
 
 ## Module source specification
 
-Each instance includes a reference to a **module specification** — this is how Clan knows which service module to use and where it came from.
-Usually one would just use `imports` but we needd to make the `module source` configurable via Python API.
-By default it is not required to specify the `module`, in which case it defaults to the preprovided services of clan-core.
+Each instance includes a reference to a **module specification** — this is how
+Clan knows which service module to use and where it came from. Usually one would
+just use `imports` but we needd to make the `module source` configurable via
+Python API. By default it is not required to specify the `module`, in which case
+it defaults to the preprovided services of clan-core.
 
----
+______________________________________________________________________
 
 ## Override Example
 
@@ -65,7 +74,8 @@ inputs.clan-core.url = "https://git.clan.lol/clan/clan-core/archive/main.tar.gz"
 
 ## Simplified Example
 
-If only one instance is needed for a service and the service is a clan core service, the `module` definition can be omitted.
+If only one instance is needed for a service and the service is a clan core
+service, the `module` definition can be omitted.
 
 ```nix
 # Simplified way of specifying a single instance
@@ -84,7 +94,8 @@ inventory.instances = {
 
 Each role might expose configurable options
 
-See clan's [clanServices reference](../reference/clanServices/index.md) for available options
+See clan's [clanServices reference](../reference/clanServices/index.md) for
+available options
 
 ```nix
 inventory.instances = {
@@ -132,28 +143,34 @@ inventory.instances = {
 
 You can use services exposed by Clan's core module library, `clan-core`.
 
-🔗 See: [List of Available Services in clan-core](../reference/clanServices/index.md)
+🔗 See:
+[List of Available Services in clan-core](../reference/clanServices/index.md)
 
 ## Defining Your Own Service
 
 You can also author your own `clanService` modules.
 
-🔗 Learn how to write your own service: [Authoring a service](../guides/services/community.md)
+🔗 Learn how to write your own service:
+[Authoring a service](../guides/services/community.md)
 
-You might expose your service module from your flake — this makes it easy for other people to also use your module in their clan.
+You might expose your service module from your flake — this makes it easy for
+other people to also use your module in their clan.
 
----
+______________________________________________________________________
 
 ## 💡 Tips for Working with clanServices
 
-* You can add multiple inputs to your flake (`clan-core`, `your-org-modules`, etc.) to mix and match services.
-* Each service instance is isolated by its key in `inventory.instances`, allowing you to deploy multiple versions or roles of the same service type.
-* Roles can target different machines or be scoped dynamically.
+- You can add multiple inputs to your flake (`clan-core`, `your-org-modules`,
+  etc.) to mix and match services.
+- Each service instance is isolated by its key in `inventory.instances`,
+  allowing you to deploy multiple versions or roles of the same service type.
+- Roles can target different machines or be scoped dynamically.
 
----
+______________________________________________________________________
 
 ## What's Next?
 
-* [Author your own clanService →](../guides/services/community.md)
-* [Migrate from clanModules →](../guides/migrations/migrate-inventory-services.md)
+- [Author your own clanService →](../guides/services/community.md)
+- [Migrate from clanModules →](../guides/migrations/migrate-inventory-services.md)
+
 <!-- TODO: * [Understand the architecture →](../explanation/clan-architecture.md) -->

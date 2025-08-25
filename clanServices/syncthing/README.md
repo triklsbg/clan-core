@@ -15,6 +15,7 @@
 
 Now the folder `~/syncthing/documents` will be shared with all your machines.
 
+## Documentation
 
-## Documentation 
-Extensive documentation is available on the [Syncthing](https://docs.syncthing.net/) website.
+Extensive documentation is available on the
+[Syncthing](https://docs.syncthing.net/) website.

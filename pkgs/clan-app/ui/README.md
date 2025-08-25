@@ -35,7 +35,8 @@ ready to be deployed!
 
 Starts an instance of [storybook](https://storybook.js.org/).
 
-For more info on how to write stories, please [see here](https://storybook.js.org/docs).
+For more info on how to write stories, please
+[see here](https://storybook.js.org/docs).
 
 ## Deployment
 

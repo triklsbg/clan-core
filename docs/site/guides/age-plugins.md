@@ -1,11 +1,14 @@
 ## Using Age Plugins
 
-If you wish to use a key generated using an [age plugin] as your admin key, extra care is needed.
+If you wish to use a key generated using an [age plugin] as your admin key,
+extra care is needed.
 
-You must **precede your secret key with a comment that contains its corresponding recipient**.
+You must **precede your secret key with a comment that contains its
+corresponding recipient**.
 
-This is usually output as part of the generation process
-and is only required because there is no unified mechanism for recovering a recipient from a plugin secret key.
+This is usually output as part of the generation process and is only required
+because there is no unified mechanism for recovering a recipient from a plugin
+secret key.
 
 Here is an example:
 
@@ -14,15 +17,16 @@ Here is an example:
 AGE-PLUGIN-FIDO2-HMAC-1QQPQZRFR7ZZ2WCV...
 ```
 
-!!! note
-    The comment that precedes the plugin secret key need only contain the recipient.
-    Any other text is ignored.
+!!! note The comment that precedes the plugin secret key need only contain the
+recipient. Any other text is ignored.
 
-    In the example above, you can specify `# recipient: age1zdy...`, `# public: age1zdy....` or even
-    just `# age1zdy....`
+```
+In the example above, you can specify `# recipient: age1zdy...`, `# public: age1zdy....` or even
+just `# age1zdy....`
+```
 
-You will need to add an entry into your `flake.nix` to ensure that the necessary `age` plugins
-are loaded when using Clan:
+You will need to add an entry into your `flake.nix` to ensure that the necessary
+`age` plugins are loaded when using Clan:
 
 ```nix title="flake.nix"
 {

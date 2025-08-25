@@ -1,14 +1,21 @@
 # Generators
 
-Defining a linux user's password via the nixos configuration previously required running `mkpasswd ...` and then copying the hash back into the nix configuration.
+Defining a linux user's password via the nixos configuration previously required
+running `mkpasswd ...` and then copying the hash back into the nix
+configuration.
 
-In this example, we will guide you through automating that interaction using clan `vars`.
+In this example, we will guide you through automating that interaction using
+clan `vars`.
 
-For a more general explanation of what clan vars are and how it works, see the intro of the [Reference Documentation for vars](../reference/clan.core/vars.md)
+For a more general explanation of what clan vars are and how it works, see the
+intro of the [Reference Documentation for vars](../reference/clan.core/vars.md)
 
 This guide assumes
-- Clan is set up already (see [Getting Started](../guides/getting-started/index.md))
-- a machine has been added to the clan (see [Adding Machines](../guides/getting-started/add-machines.md))
+
+- Clan is set up already (see
+  [Getting Started](../guides/getting-started/index.md))
+- a machine has been added to the clan (see
+  [Adding Machines](../guides/getting-started/add-machines.md))
 
 This section will walk you through the following steps:
 
@@ -29,7 +36,9 @@ In this example, a `vars` `generator` is used to:
 - store the hash in a file
 - expose the file path to the nixos configuration
 
-Create a new nix file `root-password.nix` with the following content and import it into your `configuration.nix`
+Create a new nix file `root-password.nix` with the following content and import
+it into your `configuration.nix`
+
 ```nix
 {config, pkgs, ...}: {
 
@@ -62,24 +71,29 @@ Create a new nix file `root-password.nix` with the following content and import 
 ## Inspect the status
 
 Executing `clan vars list`, you should see the following:
+
 ```shellSession
 $ clan vars list my_machine
 root-password/password-hash: <not set>
 ```
 
-...indicating that the value `password-hash` for the generator `root-password` is not set yet.
+...indicating that the value `password-hash` for the generator `root-password`
+is not set yet.
 
 ## Generate the values
 
-This step is not strictly necessary, as deploying the machine via `clan machines update` would trigger the generator as well.
+This step is not strictly necessary, as deploying the machine via
+`clan machines update` would trigger the generator as well.
 
 To run the generator, execute `clan vars generate` for your machine
+
 ```shellSession
 $ clan vars generate my_machine
 Enter the value for root-password/password-input (hidden):
 ```
 
 After entering the value, the updated status is reported:
+
 ```shellSession
 Updated var root-password/password-hash
   old: <not set>
@@ -92,6 +106,7 @@ With the last step, a new file was created in your repository:
 `vars/per-machine/my-machine/root-password/password-hash/value`
 
 If the repository is a git repository, a commit was created automatically:
+
 ```shellSession
 $ git log -n1
 commit ... (HEAD -> master)
@@ -109,9 +124,13 @@ clan machines update my_machine
 
 ## Share root password between machines
 
-If we just imported the `root-password.nix` from above into more machines, clan would ask for a new password for each additional machine.
+If we just imported the `root-password.nix` from above into more machines, clan
+would ask for a new password for each additional machine.
 
-If the root password instead should only be entered once and shared across all machines, the generator defined above needs to be declared as `shared`, by adding `share = true` to it:
+If the root password instead should only be entered once and shared across all
+machines, the generator defined above needs to be declared as `shared`, by
+adding `share = true` to it:
+
 ```nix
 {config, pkgs, ...}: {
   clan.vars.generators.root-password = {
@@ -121,13 +140,15 @@ If the root password instead should only be entered once and shared across all m
 }
 ```
 
-Importing that shared generator into each machine, will ensure that the password is only asked once the first machine gets updated and then re-used for all subsequent machines.
+Importing that shared generator into each machine, will ensure that the password
+is only asked once the first machine gets updated and then re-used for all
+subsequent machines.
 
 ## Change the root password
 
-Changing the password can be done via this command.
-Replace `my-machine` with your machine.
-If the password is shared, just pick any machine that has the generator declared.
+Changing the password can be done via this command. Replace `my-machine` with
+your machine. If the password is shared, just pick any machine that has the
+generator declared.
 
 ```shellSession
 $ clan vars generate my-machine --generator root-password --regenerate
@@ -140,7 +161,6 @@ Updated var root-password/password-hash
 
   new: $6$OyoQtDVzeemgh8EQ$zRK...
 ```
-
 
 ## Further Reading
 

@@ -32,4 +32,5 @@ The service provides these commands:
 
 - `localbackup-create`: Create a new backup
 - `localbackup-list`: List available backups
-- `localbackup-restore`: Restore from backup (requires NAME and FOLDERS environment variables)
+- `localbackup-restore`: Restore from backup (requires NAME and FOLDERS
+  environment variables)

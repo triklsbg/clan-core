@@ -2,24 +2,26 @@
 
 This guide will help you convert your existing NixOS configurations into a Clan.
 
-!!! Warning
-    Migrating instead of starting new can be trickier and might lead to bugs or
-    unexpected issues. We recommend reading the [Getting Started](./index.md) guide first.
+!!! Warning Migrating instead of starting new can be trickier and might lead to
+bugs or unexpected issues. We recommend reading the
+[Getting Started](./index.md) guide first.
 
-    Once you have a working setup and understand the concepts transfering your NixOS configurations over is easy.
+```
+Once you have a working setup and understand the concepts transfering your NixOS configurations over is easy.
+```
 
 ## Back up your existing configuration
 
 Before you start, it is strongly recommended to back up your existing
-configuration in any form you see fit. If you use version control to manage
-your configuration changes, it is also a good idea to follow the migration
-guide in a separte branch until everything works as expected.
+configuration in any form you see fit. If you use version control to manage your
+configuration changes, it is also a good idea to follow the migration guide in a
+separte branch until everything works as expected.
 
 ## Starting Point
 
 We assume you are already using NixOS flakes to manage your configuration. If
-not, migrate to a flake-based setup following the official [NixOS
-documentation](https://nix.dev/manual/nix/2.25/command-ref/new-cli/nix3-flake.html).
+not, migrate to a flake-based setup following the official
+[NixOS documentation](https://nix.dev/manual/nix/2.25/command-ref/new-cli/nix3-flake.html).
 The snippet below shows a common Nix flake. For this example we will assume you
 have have two hosts: **berlin** and **cologne**.
 
@@ -67,9 +69,9 @@ output parameters.
 +  outputs = { self, nixpkgs, clan-core }:
 ```
 
-The existing `nixosConfigurations` output of your flake will be created by
-clan. In addition, a new `clanInternals` output will be added. Since both of
-these are provided by the output of `clan-core.lib.clan`, a common syntax is to use a
+The existing `nixosConfigurations` output of your flake will be created by clan.
+In addition, a new `clanInternals` output will be added. Since both of these are
+provided by the output of `clan-core.lib.clan`, a common syntax is to use a
 `let...in` statement to create your clan and access it's parameters in the flake
 outputs.
 
@@ -112,10 +114,9 @@ For the provide flake example, your flake should now look like this:
 
 ✅ Et voilà! Your existing hosts are now part of a clan.
 
-Existing Nix tooling
-should still work as normal. To check that you didn't make any errors, run `nix
-flake show` and verify both hosts are still recognized as if nothing had
-changed. You should also see the new `clan` output.
+Existing Nix tooling should still work as normal. To check that you didn't make
+any errors, run `nix flake show` and verify both hosts are still recognized as
+if nothing had changed. You should also see the new `clan` output.
 
 ```
 ❯ nix flake show
@@ -171,7 +172,8 @@ Clan needs to know where it can reach your hosts. For testing purpose set
 }
 ```
 
-See our guide on for properly [configuring machines networking](../networking.md)
+See our guide on for properly
+[configuring machines networking](../networking.md)
 
 ## Next Steps
 

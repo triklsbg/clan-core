@@ -1,17 +1,23 @@
 # Wireguard VPN Service
 
-This service provides a Wireguard-based VPN mesh network with automatic IPv6 address allocation and routing between clan machines.
+This service provides a Wireguard-based VPN mesh network with automatic IPv6
+address allocation and routing between clan machines.
 
 ## Overview
 
-The wireguard service creates a secure mesh network between clan machines using two roles:
-- **Controllers**: Machines with public endpoints that act as connection points and routers
+The wireguard service creates a secure mesh network between clan machines using
+two roles:
+
+- **Controllers**: Machines with public endpoints that act as connection points
+  and routers
 - **Peers**: Machines that connect through controllers to access the network
 
 ## Requirements
 
-- Controllers must have a publicly accessible endpoint (domain name or static IP)
-- Peers must be in networks where UDP traffic is not blocked (uses port 51820 by default, configurable)
+- Controllers must have a publicly accessible endpoint (domain name or static
+  IP)
+- Peers must be in networks where UDP traffic is not blocked (uses port 51820 by
+  default, configurable)
 
 ## Features
 
@@ -24,24 +30,33 @@ The wireguard service creates a secure mesh network between clan machines using 
 ## Network Architecture
 
 ### IPv6 Address Allocation
-- Base network: `/40` ULA prefix (deterministically generated from instance name)
+
+- Base network: `/40` ULA prefix (deterministically generated from instance
+  name)
 - Controllers: Each gets a `/56` subnet from the base `/40`
-- Peers: Each gets a unique 64-bit host suffix that is used in ALL controller subnets
+- Peers: Each gets a unique 64-bit host suffix that is used in ALL controller
+  subnets
 
 ### Addressing Design
+
 - Each peer generates a unique host suffix (e.g., `:8750:a09b:0:1`)
-- This suffix is appended to each controller's `/56` prefix to create unique addresses
+- This suffix is appended to each controller's `/56` prefix to create unique
+  addresses
 - Example: peer1 with suffix `:8750:a09b:0:1` gets:
   - `fd51:19c1:3b:f700:8750:a09b:0:1` in controller1's subnet
   - `fd51:19c1:c1:aa00:8750:a09b:0:1` in controller2's subnet
 - Controllers allow each peer's `/96` subnet for routing flexibility
 
 ### Connectivity
-- Peers use a single WireGuard interface with multiple IPs (one per controller subnet)
-- Controllers connect to ALL other controllers and ALL peers on a single interface
+
+- Peers use a single WireGuard interface with multiple IPs (one per controller
+  subnet)
+- Controllers connect to ALL other controllers and ALL peers on a single
+  interface
 - Controllers have IPv6 forwarding enabled to route traffic between peers
 - All traffic between peers flows through controllers
-- Symmetric routing is maintained as each peer has consistent IPs across all controllers
+- Symmetric routing is maintained as each peer has consistent IPs across all
+  controllers
 
 ### Example Network Topology
 
@@ -131,12 +146,14 @@ graph TB
 
 ### Advanced Options
 
-
 ### Automatic Hostname Resolution
 
-The wireguard service automatically adds entries to `/etc/hosts` for all machines in the network. Each machine is accessible via its hostname in the format `<machine-name>.<instance-name>`.
+The wireguard service automatically adds entries to `/etc/hosts` for all
+machines in the network. Each machine is accessible via its hostname in the
+format `<machine-name>.<instance-name>`.
 
 For example, with an instance named `vpn`:
+
 - `server1.vpn` - resolves to server1's IPv6 address
 - `laptop1.vpn` - resolves to laptop1's IPv6 address
 
@@ -153,16 +170,19 @@ ssh user@laptop1.vpn
 ## Troubleshooting
 
 ### Check Wireguard Status
+
 ```bash
 sudo wg show
 ```
 
 ### Verify IP Addresses
+
 ```bash
 ip addr show dev <instance-name>
 ```
 
 ### Check Routing
+
 ```bash
 ip -6 route show dev <instance-name>
 ```
@@ -170,19 +190,23 @@ ip -6 route show dev <instance-name>
 ### Interface Fails to Start: "Address already in use"
 
 If you see this error in your logs:
+
 ```
 wireguard: Could not bring up interface, ignoring: Address already in use
 ```
 
-This means the configured port (default: 51820) is already in use by another service or wireguard instance. Solutions:
+This means the configured port (default: 51820) is already in use by another
+service or wireguard instance. Solutions:
 
 1. **Check for conflicting wireguard instances:**
+
    ```bash
    sudo wg show
    sudo ss -ulnp | grep 51820
    ```
 
 2. **Use a different port:**
+
    ```nix
    services.wireguard.myinstance = {
      roles.controller = {
@@ -192,12 +216,13 @@ This means the configured port (default: 51820) is already in use by another ser
    };
    ```
 
-3. **Ensure unique ports across multiple instances:**
-   If you have multiple wireguard instances on the same machine, each must use a different port.
+3. **Ensure unique ports across multiple instances:** If you have multiple
+   wireguard instances on the same machine, each must use a different port.
 
 ### Key Management
 
-Keys are automatically generated and stored in the clan vars system. To regenerate keys:
+Keys are automatically generated and stored in the clan vars system. To
+regenerate keys:
 
 ```bash
 # Regenerate keys for a specific machine and instance
@@ -214,4 +239,3 @@ clan machines update <machine-name>
 - Public keys are distributed through the clan vars system
 - Controllers must have publicly accessible endpoints
 - Firewall rules are automatically configured for the Wireguard ports
-

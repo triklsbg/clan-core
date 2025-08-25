@@ -1,4 +1,3 @@
-
 This guide explains how to set up and manage
 [BorgBackup](https://borgbackup.readthedocs.io/) for secure, efficient backups
 in a clan network. BorgBackup provides:
@@ -34,11 +33,13 @@ inventory.instances = {
 The input should be named according to your flake input. Jon is configured as a
 client machine with a destination pointing to a Hetzner Storage Box.
 
-To see a list of all possible options go to [borgbackup clan service](../reference/clanServices/borgbackup.md)
+To see a list of all possible options go to
+[borgbackup clan service](../reference/clanServices/borgbackup.md)
 
 ## Roles
 
-A Clan Service can have multiple roles, each role applies different nix config to the machine.
+A Clan Service can have multiple roles, each role applies different nix config
+to the machine.
 
 ### 1. Client
 
@@ -61,8 +62,8 @@ Destinations can be:
 
 ## State management
 
-Backups are based on [states](../reference/clan.core/state.md). A state
-defines which files should be backed up and how these files are obtained through
+Backups are based on [states](../reference/clan.core/state.md). A state defines
+which files should be backed up and how these files are obtained through
 pre/post backup and restore scripts.
 
 Here's an example for a user application `linkding`:
@@ -123,7 +124,8 @@ clan.core.state.linkding = {
 
 ## Managing backups
 
-In this section we go over how to manage your collection of backups with the clan command.
+In this section we go over how to manage your collection of backups with the
+clan command.
 
 ### Listing states
 
@@ -177,7 +179,7 @@ storagebox::username@username.your-storagebox.de:/./borgbackup::jon-storagebox-2
 
 ### Restoring backups
 
-For restoring a backup you have two options. 
+For restoring a backup you have two options.
 
 #### Full restoration
 
@@ -194,6 +196,3 @@ To restore only a specific service (e.g., `linkding`):
 ```bash
 clan backups restore --service linkding jon borgbackup storagebox::u444061@u444061.your-storagebox.de:/./borgbackup::jon-storagebox-2025-07-24T06:02:35
 ```
-
-
-

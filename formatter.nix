@@ -8,6 +8,8 @@
       treefmt.programs.shellcheck.enable = true;
 
       treefmt.programs.mdformat.enable = true;
+      treefmt.programs.mdformat.settings.number = true;
+      treefmt.programs.mdformat.settings.wrap = 80;
       treefmt.programs.mypy.enable = true;
       treefmt.programs.nixfmt.enable = true;
       treefmt.programs.nixfmt.package = pkgs.nixfmt-rfc-style;

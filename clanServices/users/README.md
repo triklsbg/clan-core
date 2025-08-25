@@ -46,7 +46,8 @@
 
 ## Migration from `root-password` module
 
-The deprecated `clan.root-password` module has been replaced by the `users` module. Here's how to migrate:
+The deprecated `clan.root-password` module has been replaced by the `users`
+module. Here's how to migrate:
 
 ### 1. Update your flake configuration
 

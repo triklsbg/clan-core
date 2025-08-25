@@ -1,62 +1,79 @@
-
-`Inventory` is an abstract service layer for consistently configuring distributed services across machine boundaries.
+`Inventory` is an abstract service layer for consistently configuring
+distributed services across machine boundaries.
 
 ## Concept
 
-Its concept is slightly different to what NixOS veterans might be used to. The inventory is a service definition on a higher level, not a machine configuration. This allows you to define a consistent and coherent service.
+Its concept is slightly different to what NixOS veterans might be used to. The
+inventory is a service definition on a higher level, not a machine
+configuration. This allows you to define a consistent and coherent service.
 
-The inventory logic will automatically derive the modules and configurations to enable on each machine in your `clan` based on its `role`. This makes it super easy to setup distributed `services` such as Backups, Networking, traditional cloud services, or peer-to-peer based applications.
+The inventory logic will automatically derive the modules and configurations to
+enable on each machine in your `clan` based on its `role`. This makes it super
+easy to setup distributed `services` such as Backups, Networking, traditional
+cloud services, or peer-to-peer based applications.
 
-The following tutorial will walk through setting up a Backup service where the terms `Service` and `Role` will become more clear.
+The following tutorial will walk through setting up a Backup service where the
+terms `Service` and `Role` will become more clear.
 
-!!! example "Experimental status"
-    The inventory implementation is not considered stable yet.
-    We are actively soliciting feedback from users.
+!!! example "Experimental status" The inventory implementation is not considered
+stable yet. We are actively soliciting feedback from users.
 
-    Stabilizing the API is a priority.
+```
+Stabilizing the API is a priority.
+```
 
 ## Prerequisites
 
-- [x] [Add some machines](../guides/getting-started/add-machines.md) to your Clan.
+- [x] [Add some machines](../guides/getting-started/add-machines.md) to your
+  Clan.
 
 ## Services
 
-The inventory defines `services`. Membership of `machines` is defined via `roles` exclusively.
+The inventory defines `services`. Membership of `machines` is defined via
+`roles` exclusively.
 
-See each [modules documentation](../reference/clanServices/index.md) for its available roles.
+See each [modules documentation](../reference/clanServices/index.md) for its
+available roles.
 
 ### Adding services to machines
 
-A service can be added to one or multiple machines via `Roles`. Clan's `Role` interface provide sane defaults for a module this allows the module author to reduce the configuration overhead to a minimum.
+A service can be added to one or multiple machines via `Roles`. Clan's `Role`
+interface provide sane defaults for a module this allows the module author to
+reduce the configuration overhead to a minimum.
 
-Each service can still be customized and configured according to the modules options.
+Each service can still be customized and configured according to the modules
+options.
 
 - Per instance configuration via `services.<serviceName>.<instanceName>.config`
-- Per role configuration via `services.<serviceName>.<instanceName>.roles.<roleName>.config`
-- Per machine configuration via `services.<serviceName>.<instanceName>.machines.<machineName>.config`
+- Per role configuration via
+  `services.<serviceName>.<instanceName>.roles.<roleName>.config`
+- Per machine configuration via
+  `services.<serviceName>.<instanceName>.machines.<machineName>.config`
 
 ### Setting up the Backup Service
 
 !!! Example "Borgbackup Example"
 
-    To configure a service it needs to be added to the machine.
-    It is required to assign the service (`borgbackup`) an arbitrary instance name. (`instance_1`)
+````
+To configure a service it needs to be added to the machine.
+It is required to assign the service (`borgbackup`) an arbitrary instance name. (`instance_1`)
 
-    See also: [Multiple Service Instances](#multiple-service-instances)
+See also: [Multiple Service Instances](#multiple-service-instances)
 
-    ```{.nix hl_lines="6-7"}
-    clan-core.lib.clan {
-        inventory = {
-            services = {
-                borgbackup.instance_1 = {
-                    # Machines can be added here.
-                    roles.client.machines = [ "jon" ];
-                    roles.server.machines = [ "backup_server" ];
-                };
+```{.nix hl_lines="6-7"}
+clan-core.lib.clan {
+    inventory = {
+        services = {
+            borgbackup.instance_1 = {
+                # Machines can be added here.
+                roles.client.machines = [ "jon" ];
+                roles.server.machines = [ "backup_server" ];
             };
         };
-    }
-    ```
+    };
+}
+```
+````
 
 ### Scaling the Backup
 
@@ -66,56 +83,60 @@ It is possible to add services to multiple machines via tags as shown
 
 !!! Example "Tags Example"
 
-    ```{.nix hl_lines="5 8 14"}
-    clan-core.lib.clan {
-        inventory = {
-            machines = {
-                "jon" = {
-                    tags = [ "backup" ];
-                };
-                "sara" = {
-                    tags = [ "backup" ];
-                };
-                # ...
+````
+```{.nix hl_lines="5 8 14"}
+clan-core.lib.clan {
+    inventory = {
+        machines = {
+            "jon" = {
+                tags = [ "backup" ];
             };
-            services = {
-                borgbackup.instance_1 = {
-                    roles.client.tags = [ "backup" ];
-                    roles.server.machines = [ "backup_server" ];
-                };
+            "sara" = {
+                tags = [ "backup" ];
+            };
+            # ...
+        };
+        services = {
+            borgbackup.instance_1 = {
+                roles.client.tags = [ "backup" ];
+                roles.server.machines = [ "backup_server" ];
             };
         };
-    }
-    ```
+    };
+}
+```
+````
 
 ### Multiple Service Instances
 
-!!! danger "Important"
-    Not all modules implement support for multiple instances yet.
-    Multiple instance usage could create complexity, refer to each modules documentation, for intended usage.
+!!! danger "Important" Not all modules implement support for multiple instances
+yet. Multiple instance usage could create complexity, refer to each modules
+documentation, for intended usage.
 
 !!! Example
 
-    In this example `backup_server` has role `client` and `server` in different instances.
+````
+In this example `backup_server` has role `client` and `server` in different instances.
 
-    ```{.nix hl_lines="11 14"}
-    clan-core.lib.clan {
-        inventory = {
-            machines = {
-                "jon" = {};
-                "backup_server" = {};
-                "backup_backup_server" = {}
+```{.nix hl_lines="11 14"}
+clan-core.lib.clan {
+    inventory = {
+        machines = {
+            "jon" = {};
+            "backup_server" = {};
+            "backup_backup_server" = {}
+        };
+        services = {
+            borgbackup.instance_1 = {
+                roles.client.machines = [ "jon" ];
+                roles.server.machines = [ "backup_server" ];
             };
-            services = {
-                borgbackup.instance_1 = {
-                    roles.client.machines = [ "jon" ];
-                    roles.server.machines = [ "backup_server" ];
-                };
-                borgbackup.instance_2 = {
-                    roles.client.machines = [ "backup_server" ];
-                    roles.server.machines = [ "backup_backup_server" ];
-                };
+            borgbackup.instance_2 = {
+                roles.client.machines = [ "backup_server" ];
+                roles.server.machines = [ "backup_backup_server" ];
             };
         };
-    }
-    ```
+    };
+}
+```
+````

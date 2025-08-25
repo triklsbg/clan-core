@@ -1,21 +1,23 @@
 # Migrating from using `clanModules` to `clanServices`
 
-**Audience**: This is a guide for **people using `clanModules`**.
-If you are a **module author** and need to migrate your modules please consult our **new** [clanServices authoring guide](../../guides/services/community.md)
+**Audience**: This is a guide for **people using `clanModules`**. If you are a
+**module author** and need to migrate your modules please consult our **new**
+[clanServices authoring guide](../../guides/services/community.md)
 
 ## What's Changing?
 
-Clan is transitioning from the legacy `clanModules` system to the `clanServices` system. This guide will help you migrate your service definitions from the old format (`inventory.services`) to the new format (`inventory.instances`).
+Clan is transitioning from the legacy `clanModules` system to the `clanServices`
+system. This guide will help you migrate your service definitions from the old
+format (`inventory.services`) to the new format (`inventory.instances`).
 
-| Feature          | `clanModules` (Old)        | `clanServices` (New)    |
-| ---------------- | -------------------------- | ----------------------- |
-| Module Class     | `"nixos"`                  | `"clan.service"`        |
-| Inventory Key    | `services`                 | `instances`             |
-| Module Source    | Static                     | Composable via flakes   |
-| Custom Settings  | Loosely structured         | Strongly typed per-role |
-| Migration Status | Deprecated (to be removed) | ✅ Preferred             |
+| Feature | `clanModules` (Old) | `clanServices` (New) | | ---------------- |
+-------------------------- | ----------------------- | | Module Class |
+`"nixos"` | `"clan.service"` | | Inventory Key | `services` | `instances` | |
+Module Source | Static | Composable via flakes | | Custom Settings | Loosely
+structured | Strongly typed per-role | | Migration Status | Deprecated (to be
+removed) | ✅ Preferred |
 
----
+______________________________________________________________________
 
 ## Before: Old `services` Definition
 
@@ -66,7 +68,7 @@ services = {
 };
 ```
 
----
+______________________________________________________________________
 
 ## ✅ After: New `instances` Definition with `clanServices`
 
@@ -151,13 +153,14 @@ instances = {
 };
 ```
 
----
+______________________________________________________________________
 
 ## Steps to Migrate
 
 ### Move `services` entries to `instances`
 
-Check if a service that you use has been migrated [In our reference](../../reference/clanServices/index.md)
+Check if a service that you use has been migrated
+[In our reference](../../reference/clanServices/index.md)
 
 In your inventory, move it from:
 
@@ -171,9 +174,10 @@ to:
 instances = { ... };
 ```
 
-Each nested service-instance-pair becomes a flat key, like `borgbackup.simple → borgbackup-simple`.
+Each nested service-instance-pair becomes a flat key, like
+`borgbackup.simple → borgbackup-simple`.
 
----
+______________________________________________________________________
 
 ### Add `module.name` and `module.input`
 
@@ -194,15 +198,15 @@ inputs.clan-core.url = "github:clan/clan-core";
 
 Then refer to it as `input = "clan-core"`.
 
----
+______________________________________________________________________
 
 ### Move role and machine config under `roles`
 
 In the new system:
 
-* Use `roles.<role>.machines.<hostname>.settings` for machine-specific config.
-* Use `roles.<role>.settings` for role-wide config.
-* Remove: `.config` as a top-level attribute is removed.
+- Use `roles.<role>.machines.<hostname>.settings` for machine-specific config.
+- Use `roles.<role>.settings` for role-wide config.
+- Remove: `.config` as a top-level attribute is removed.
 
 Example:
 
@@ -214,7 +218,8 @@ roles.default.machines."test-inventory-machine".settings = {
 
 ### Important Type Changes
 
-The new `instances` format uses **attribute sets** instead of **lists** for tags and machines:
+The new `instances` format uses **attribute sets** instead of **lists** for tags
+and machines:
 
 ```nix
 # ❌ Old format (lists)
@@ -239,73 +244,70 @@ roles.moon.machines.eva = { };
 roles.moon.machines.eve = { };
 ```
 
----
+______________________________________________________________________
 
 ## Migration Status of clanModules
 
 The following table shows the migration status of each deprecated clanModule:
 
-| clanModule               | Migration Status                                                  | Notes                                                            |
+| clanModule | Migration Status | Notes |
 |--------------------------|-------------------------------------------------------------------|------------------------------------------------------------------|
-| `admin`                  | ✅ [Migrated](../../reference/clanServices/admin.md)              |                                                                  |
-| `auto-upgrade`           | ❌ Removed                                                        |                                                                  |
-| `borgbackup-static`      | ❌ Removed                                                        |                                                                  |
-| `borgbackup`             | ✅ [Migrated](../../reference/clanServices/borgbackup.md)         |                                                                  |
-| `data-mesher`            | ✅ [Migrated](../../reference/clanServices/data-mesher.md)        |                                                                  |
-| `deltachat`              | ❌ Removed                                                        |                                                                  |
-| `disk-id`                | ❌ Removed                                                        |                                                                  |
-| `dyndns`                 | [Being Migrated](https://git.clan.lol/clan/clan-core/pulls/4390)  |                                                                  |
-| `ergochat`               | ❌ Removed                                                        |                                                                  |
-| `garage`                 | ✅ [Migrated](../../reference/clanServices/garage.md)             |                                                                  |
-| `golem-provider`         | ❌ Removed                                                        |                                                                  |
-| `heisenbridge`           | ❌ Removed                                                        |                                                                  |
-| `importer`               | ✅ [Migrated](../../reference/clanServices/importer.md)           |                                                                  |
-| `iwd`                    | ❌ Removed                                                        | Use [wifi service](../../reference/clanServices/wifi.md) instead |
-| `localbackup`            | ✅ [Migrated](../../reference/clanServices/localbackup.md)        |                                                                  |
-| `localsend`              | ❌ Removed                                                        |                                                                  |
-| `machine-id`             | ❌ Removed                                                        | Now an [option](../../reference/clan.core/settings.md)           |
-| `matrix-synapse`         | ✅ [Migrated](../../reference/clanServices/matrix-synapse.md)     |                                                                  |
-| `moonlight`              | ❌ Removed                                                        |                                                                  |
-| `mumble`                 | ❌ Removed                                                        |                                                                  |
-| `mycelium`               | ✅ [Migrated](../../reference/clanServices/mycelium.md)           |                                                                  |
-| `nginx`                  | ❌ Removed                                                        |                                                                  |
-| `packages`               | ✅ [Migrated](../../reference/clanServices/packages.md)           |                                                                  |
-| `postgresql`             | ❌ Removed                                                        | Now an [option](../../reference/clan.core/settings.md)           |
-| `root-password`          | ✅ [Migrated](../../reference/clanServices/users.md)              | See [migration guide](../../reference/clanServices/users.md#migration-from-root-password-module) |
-| `single-disk`            | ❌ Removed                                                        |                                                                  |
-| `sshd`                   | ✅ [Migrated](../../reference/clanServices/sshd.md)               |                                                                  |
-| `state-version`          | ✅ [Migrated](../../reference/clanServices/state-version.md)      |                                                                  |
-| `static-hosts`           | ❌ Removed                                                        |                                                                  |
-| `sunshine`               | ❌ Removed                                                        |                                                                  |
-| `syncthing-static-peers` | ❌ Removed                                                        |                                                                  |
-| `syncthing`              | ✅ [Migrated](../../reference/clanServices/syncthing.md)          |                                                                  |
-| `thelounge`              | ❌ Removed                                                        |                                                                  |
-| `trusted-nix-caches`     | ✅ [Migrated](../../reference/clanServices/trusted-nix-caches.md) |                                                                  |
-| `user-password`          | ✅ [Migrated](../../reference/clanServices/users.md)              |                                                                  |
-| `vaultwarden`            | ❌ Removed                                                        |                                                                  |
-| `xfce`                   | ❌ Removed                                                        |                                                                  |
-| `zerotier-static-peers`  | ❌ Removed                                                        |                                                                  |
-| `zerotier`               | ✅ [Migrated](../../reference/clanServices/zerotier.md)           |                                                                  |
-| `zt-tcp-relay`           | ❌ Removed                                                        |                                                                  |
+| `admin` | ✅ [Migrated](../../reference/clanServices/admin.md) | | |
+`auto-upgrade` | ❌ Removed | | | `borgbackup-static` | ❌ Removed | | |
+`borgbackup` | ✅ [Migrated](../../reference/clanServices/borgbackup.md) | | |
+`data-mesher` | ✅ [Migrated](../../reference/clanServices/data-mesher.md) | | |
+`deltachat` | ❌ Removed | | | `disk-id` | ❌ Removed | | | `dyndns` |
+[Being Migrated](https://git.clan.lol/clan/clan-core/pulls/4390) | | |
+`ergochat` | ❌ Removed | | | `garage` | ✅
+[Migrated](../../reference/clanServices/garage.md) | | | `golem-provider` | ❌
+Removed | | | `heisenbridge` | ❌ Removed | | | `importer` | ✅
+[Migrated](../../reference/clanServices/importer.md) | | | `iwd` | ❌ Removed |
+Use [wifi service](../../reference/clanServices/wifi.md) instead | |
+`localbackup` | ✅ [Migrated](../../reference/clanServices/localbackup.md) | | |
+`localsend` | ❌ Removed | | | `machine-id` | ❌ Removed | Now an
+[option](../../reference/clan.core/settings.md) | | `matrix-synapse` | ✅
+[Migrated](../../reference/clanServices/matrix-synapse.md) | | | `moonlight` | ❌
+Removed | | | `mumble` | ❌ Removed | | | `mycelium` | ✅
+[Migrated](../../reference/clanServices/mycelium.md) | | | `nginx` | ❌ Removed |
+| | `packages` | ✅ [Migrated](../../reference/clanServices/packages.md) | | |
+`postgresql` | ❌ Removed | Now an
+[option](../../reference/clan.core/settings.md) | | `root-password` | ✅
+[Migrated](../../reference/clanServices/users.md) | See
+[migration guide](../../reference/clanServices/users.md#migration-from-root-password-module)
+| | `single-disk` | ❌ Removed | | | `sshd` | ✅
+[Migrated](../../reference/clanServices/sshd.md) | | | `state-version` | ✅
+[Migrated](../../reference/clanServices/state-version.md) | | | `static-hosts` |
+❌ Removed | | | `sunshine` | ❌ Removed | | | `syncthing-static-peers` | ❌
+Removed | | | `syncthing` | ✅
+[Migrated](../../reference/clanServices/syncthing.md) | | | `thelounge` | ❌
+Removed | | | `trusted-nix-caches` | ✅
+[Migrated](../../reference/clanServices/trusted-nix-caches.md) | | |
+`user-password` | ✅ [Migrated](../../reference/clanServices/users.md) | | |
+`vaultwarden` | ❌ Removed | | | `xfce` | ❌ Removed | | | `zerotier-static-peers`
+| ❌ Removed | | | `zerotier` | ✅
+[Migrated](../../reference/clanServices/zerotier.md) | | | `zt-tcp-relay` | ❌
+Removed | |
 
----
+______________________________________________________________________
 
-!!! Warning
-    * Old `clanModules` (`class = "nixos"`) are deprecated and will be removed in the near future.
-    * `inventory.services` is no longer recommended; use `inventory.instances` instead.
-    * Module authors should begin exporting service modules under the `clan.modules` attribute of their flake.
+!!! Warning * Old `clanModules` (`class = "nixos"`) are deprecated and will be
+removed in the near future. * `inventory.services` is no longer recommended; use
+`inventory.instances` instead. * Module authors should begin exporting service
+modules under the `clan.modules` attribute of their flake.
 
 ## Troubleshooting Common Migration Errors
 
 ### Error: "not of type `attribute set of (submodule)`"
 
-This error occurs when using lists instead of attribute sets for tags or machines:
+This error occurs when using lists instead of attribute sets for tags or
+machines:
 
 ```
 error: A definition for option `flake.clan.inventory.instances.borgbackup-blob64.roles.client.tags' is not of type `attribute set of (submodule)'.
 ```
 
-**Solution**: Convert lists to attribute sets as shown in the "Important Type Changes" section above.
+**Solution**: Convert lists to attribute sets as shown in the "Important Type
+Changes" section above.
 
 ### Error: "unsupported attribute `module`"
 
@@ -315,7 +317,8 @@ This error indicates the module structure is incorrect:
 error: Module ':anon-4:anon-1' has an unsupported attribute `module'.
 ```
 
-**Solution**: Ensure the `module` attribute has exactly two fields: `name` and `input`.
+**Solution**: Ensure the `module` attribute has exactly two fields: `name` and
+`input`.
 
 ### Error: "attribute 'pkgs' missing"
 
@@ -325,25 +328,30 @@ This suggests the instance configuration is trying to use imports incorrectly:
 error: attribute 'pkgs' missing
 ```
 
-**Solution**: Use the `module = { name = "..."; input = "..."; }` format instead of `imports`.
+**Solution**: Use the `module = { name = "..."; input = "..."; }` format instead
+of `imports`.
 
 ### Removed Features
 
-The following features from the old `services` format are no longer supported in `instances`:
+The following features from the old `services` format are no longer supported in
+`instances`:
 
 - Top-level `config` attribute (use `roles.<role>.settings` instead)
 - Direct module imports (use the `module` declaration instead)
 
 ### extraModules Support
 
-The `extraModules` attribute is still supported in the new instances format! The key change is how modules are specified:
+The `extraModules` attribute is still supported in the new instances format! The
+key change is how modules are specified:
 
 **Old format (string paths relative to clan root):**
+
 ```nix
 roles.client.extraModules = [ "nixosModules/borgbackup.nix" ];
 ```
 
 **New format (NixOS modules):**
+
 ```nix
 # Direct module reference
 roles.client.extraModules = [ ../nixosModules/borgbackup.nix ];
@@ -359,11 +367,14 @@ roles.client.extraModules = [
 ];
 ```
 
-The `extraModules` now expects actual **NixOS modules** rather than string paths. This provides better type checking and more flexibility in how modules are specified.
+The `extraModules` now expects actual **NixOS modules** rather than string
+paths. This provides better type checking and more flexibility in how modules
+are specified.
 
 **Alternative: Using @clan/importer**
 
-For scenarios where you need to import modules with specific tag-based targeting, you can also use the dedicated `@clan/importer` service:
+For scenarios where you need to import modules with specific tag-based
+targeting, you can also use the dedicated `@clan/importer` service:
 
 ```nix
 instances = {
@@ -378,6 +389,6 @@ instances = {
 
 ## Further reference
 
-* [Inventory Concept](../../concepts/inventory.md)
-* [Authoring a 'clan.service' module](../../guides/services/community.md)
-* [ClanServices](../clanServices.md)
+- [Inventory Concept](../../concepts/inventory.md)
+- [Authoring a 'clan.service' module](../../guides/services/community.md)
+- [ClanServices](../clanServices.md)

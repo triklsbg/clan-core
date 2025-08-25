@@ -11,13 +11,15 @@ Such as:
 
 ## Structure
 
-Similar to `nixpkgs/lib` this produces a recursive attribute set in a fixed-point.
-Functions within lib can depend on each other to create new abstractions.
+Similar to `nixpkgs/lib` this produces a recursive attribute set in a
+fixed-point. Functions within lib can depend on each other to create new
+abstractions.
 
 ### Conventions
 
-Note: This is not consistently enforced yet.
-If you start a new feature, or refactoring/touching existing ones, please help us to move towards the below illustrated.
+Note: This is not consistently enforced yet. If you start a new feature, or
+refactoring/touching existing ones, please help us to move towards the below
+illustrated.
 
 A single feature-set/module may be organized like this:
 
@@ -31,8 +33,8 @@ A single feature-set/module may be organized like this:
 }
 ```
 
-Every bigger feature should live in a subfolder with the feature name.
-It should contain two files:
+Every bigger feature should live in a subfolder with the feature name. It should
+contain two files:
 
 - `impl.nix`
 - `test.nix`
@@ -41,6 +43,7 @@ It should contain two files:
 ```
 Example filetree
 ```
+
 ```sh
 .
 ├── default.nix
@@ -69,4 +72,5 @@ Example filetree
 
 For testing we use [nix-unit](https://github.com/nix-community/nix-unit)
 
-TODO: define a helper that automatically hooks up `tests` in `flake.legacyPackages` and a corresponding buildable `checks` attribute
+TODO: define a helper that automatically hooks up `tests` in
+`flake.legacyPackages` and a corresponding buildable `checks` attribute

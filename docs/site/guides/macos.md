@@ -6,12 +6,14 @@ This guide explains how to manage macOS machines using Clan.
 
 Currently, Clan supports the following features for macOS:
 
-- `clan machines update` for existing [nix-darwin](https://github.com/nix-darwin/nix-darwin) installations
+- `clan machines update` for existing
+  [nix-darwin](https://github.com/nix-darwin/nix-darwin) installations
 - Support for [vars](../concepts/generators.md)
 
 ## Add Your Machine to Your Clan Flake
 
-In this example, we'll name the machine `yourmachine`. Replace this with your preferred machine name.
+In this example, we'll name the machine `yourmachine`. Replace this with your
+preferred machine name.
 
 === "**If using clan-core.lib.clan**"
 
@@ -37,7 +39,8 @@ clan-core.lib.clan {
 
 ## Add a `configuration.nix` for Your Machine
 
-Create the file `./machines/yourmachine/configuration.nix` with the following content (replace `yourmachine` with your chosen machine name):
+Create the file `./machines/yourmachine/configuration.nix` with the following
+content (replace `yourmachine` with your chosen machine name):
 
 ```nix
 {
@@ -60,12 +63,13 @@ Replace `yourmachine` with your chosen machine name.
 
 ## Install Nix
 
-Install Nix on your macOS machine using one of the methods described in the [nix-darwin prerequisites](https://github.com/nix-darwin/nix-darwin?tab=readme-ov-file#prerequisites).
-
+Install Nix on your macOS machine using one of the methods described in the
+[nix-darwin prerequisites](https://github.com/nix-darwin/nix-darwin?tab=readme-ov-file#prerequisites).
 
 ## Install nix-darwin
 
-Upload your Clan flake to the macOS machine. Then, from within your flake directory, run:
+Upload your Clan flake to the macOS machine. Then, from within your flake
+directory, run:
 
 ```sh
 sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .#yourmachine

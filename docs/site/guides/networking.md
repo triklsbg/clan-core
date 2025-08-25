@@ -1,14 +1,19 @@
 # Connecting to Your Machines
 
-Clan provides automatic networking with fallback mechanisms to reliably connect to your machines.
+Clan provides automatic networking with fallback mechanisms to reliably connect
+to your machines.
 
 ## Option 1: Automatic Networking with Fallback (Recommended)
 
-Clan's networking module automatically manages connections through various network technologies with intelligent fallback. When you run `clan ssh` or `clan machines update`, Clan tries each configured network by priority until one succeeds.
+Clan's networking module automatically manages connections through various
+network technologies with intelligent fallback. When you run `clan ssh` or
+`clan machines update`, Clan tries each configured network by priority until one
+succeeds.
 
 ### Basic Setup with Internet Service
 
-For machines with public IPs or DNS names, use the `internet` service to configure direct SSH while keeping fallback options:
+For machines with public IPs or DNS names, use the `internet` service to
+configure direct SSH while keeping fallback options:
 
 ```{.nix title="flake.nix" hl_lines="7-10 14-16"}
 {
@@ -76,6 +81,7 @@ For machines with public IPs or DNS names, use the `internet` service to configu
 ### How It Works
 
 Clan automatically tries networks in order of priority:
+
 1. Direct internet connections (if configured)
 2. VPN networks (ZeroTier, Tailscale, etc.)
 3. Tor hidden services
@@ -98,12 +104,14 @@ clan network overview
 
 ## Option 2: Manual targetHost (Bypasses Fallback!)
 
-!!! warning
-    Setting `targetHost` directly **disables all automatic networking and fallback**. Only use this if you need complete control and don't want Clan's intelligent connection management.
+!!! warning Setting `targetHost` directly **disables all automatic networking
+and fallback**. Only use this if you need complete control and don't want Clan's
+intelligent connection management.
 
 ### Using Inventory (For Static Addresses)
 
-Use inventory-level `targetHost` when the address is **static** and doesn't depend on NixOS configuration:
+Use inventory-level `targetHost` when the address is **static** and doesn't
+depend on NixOS configuration:
 
 ```{.nix title="flake.nix" hl_lines="8"}
 {
@@ -124,13 +132,15 @@ Use inventory-level `targetHost` when the address is **static** and doesn't depe
 ```
 
 **When to use inventory-level:**
+
 - Static IP addresses: `"root@192.168.1.100"`
 - DNS names: `"user@server.example.com"`
 - Any address that doesn't change based on machine configuration
 
 ### Using NixOS Configuration (For Dynamic Addresses)
 
-Use machine-level `targetHost` when you need to **interpolate values from the NixOS configuration**:
+Use machine-level `targetHost` when you need to **interpolate values from the
+NixOS configuration**:
 
 ```{.nix title="flake.nix" hl_lines="7"}
 {
@@ -151,23 +161,25 @@ Use machine-level `targetHost` when you need to **interpolate values from the Ni
 ```
 
 **When to use machine-level (NixOS config):**
+
 - Using hostName from config: `"root@${config.networking.hostName}.local"`
-- Building from multiple config values: `"${config.users.users.deploy.name}@${config.networking.hostName}"`
+- Building from multiple config values:
+  `"${config.users.users.deploy.name}@${config.networking.hostName}"`
 - Any address that depends on evaluated NixOS configuration
 
-!!! info "Key Difference"
-    **Inventory-level** (`deploy.targetHost`) is evaluated immediately and works with static strings.
-    **Machine-level** (`clan.core.networking.targetHost`) is evaluated after NixOS configuration and can access `config.*` values.
+!!! info "Key Difference" **Inventory-level** (`deploy.targetHost`) is evaluated
+immediately and works with static strings. **Machine-level**
+(`clan.core.networking.targetHost`) is evaluated after NixOS configuration and
+can access `config.*` values.
 
 ## Quick Decision Guide
 
 | Scenario | Recommended Approach | Why |
-|----------|---------------------|-----|
-| Public servers | `internet` service | Keeps fallback options |
-| Mixed infrastructure | Multiple networks | Automatic failover |
-| Machines behind NAT | ZeroTier/Tor | NAT traversal with fallback |
-| Testing/debugging | Manual targetHost | Full control, no magic |
-| Single static machine | Manual targetHost | Simple, no overhead |
+|----------|---------------------|-----| | Public servers | `internet` service |
+Keeps fallback options | | Mixed infrastructure | Multiple networks | Automatic
+failover | | Machines behind NAT | ZeroTier/Tor | NAT traversal with fallback |
+| Testing/debugging | Manual targetHost | Full control, no magic | | Single
+static machine | Manual targetHost | Simple, no overhead |
 
 ## Command-Line Override
 
@@ -181,4 +193,5 @@ clan machines update server --target-host root@backup-ip.com
 clan ssh laptop --target-host user@10.0.0.5
 ```
 
-Use this for debugging or emergency access when automatic networking isn't working.
+Use this for debugging or emergency access when automatic networking isn't
+working.

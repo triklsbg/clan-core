@@ -4,7 +4,8 @@ A powerful application that allows users to create and manage their own Clans.
 
 ## Getting Started
 
-Enter the `pkgs/clan-app` directory and allow [direnv] to load the `clan-app` devshell with `direnv allow`:
+Enter the `pkgs/clan-app` directory and allow [direnv] to load the `clan-app`
+devshell with `direnv allow`:
 
 ```console
 ❯ direnv allow
@@ -31,29 +32,35 @@ $ process-compose --use-uds --keep-project -n app
 
 This will start a [process-compose] instance containing two processes:
 
-* `clan-app-ui` which is a background process running a [vite] server for `./ui` in a hot-reload fashion
-* `clan-app` which is a [foreground process](https://f1bonacc1.github.io/process-compose/launcher/?h=foreground#foreground-processes),
-that is started on demand and provides the [webview] wrapper for the UI.
+- `clan-app-ui` which is a background process running a [vite] server for `./ui`
+  in a hot-reload fashion
+- `clan-app` which is a
+  [foreground process](https://f1bonacc1.github.io/process-compose/launcher/?h=foreground#foreground-processes),
+  that is started on demand and provides the [webview] wrapper for the UI.
 
-Wait for the `clan-app-ui` process to enter the `Running` state, then navigate to the `clan-app` process and press `F7`.
-This will start the [webview] window and bring `clan-app`'s terminal into the foreground, allowing for interaction with
-the debugger if required.
+Wait for the `clan-app-ui` process to enter the `Running` state, then navigate
+to the `clan-app` process and press `F7`. This will start the [webview] window
+and bring `clan-app`'s terminal into the foreground, allowing for interaction
+with the debugger if required.
 
-If you need to restart, simply enter `ctrl+c` and you will be dropped back into the `process-compose` terminal.
-From there you can start `clan-app` again with `F7`.
+If you need to restart, simply enter `ctrl+c` and you will be dropped back into
+the `process-compose` terminal. From there you can start `clan-app` again with
+`F7`.
 
-> **Note**
-> If you are interacting with a breakpoint, do not continue/exit with `ctrl+c` as this will introduce a quirk
-> the next time you start `clan-app` where you will be unable to see the input you are typing in a debugging session.
+> **Note** If you are interacting with a breakpoint, do not continue/exit with
+> `ctrl+c` as this will introduce a quirk the next time you start `clan-app`
+> where you will be unable to see the input you are typing in a debugging
+> session.
 >
 > Instead, exit the debugger with `q+Enter`.
 
-Follow the instructions below to set up your development environment and start the application:
+Follow the instructions below to set up your development environment and start
+the application:
 
 ## Storybook
 
-We use [Storybook] to develop UI components.
-It can be started by running the following:
+We use [Storybook] to develop UI components. It can be started by running the
+following:
 
 ```console
 $ process-compose --use-uds --keep-project -n storybook
@@ -61,20 +68,20 @@ $ process-compose --use-uds --keep-project -n storybook
 
 This will start a [process-compose] instance containing two processes:
 
-* `storybook` which is the main [storybook] process.
-* `luakit` which is a [webkit]-based browser for viewing the stories with. This is the same underlying engine used when
-rendering the app.
+- `storybook` which is the main [storybook] process.
+- `luakit` which is a [webkit]-based browser for viewing the stories with. This
+  is the same underlying engine used when rendering the app.
 
-You can run storybook tests with `npm run test-storybook`.
-If you change how a component(s) renders,
-you will need to update the snapshots with `npm run test-storybook-update-snapshots`.
+You can run storybook tests with `npm run test-storybook`. If you change how a
+component(s) renders, you will need to update the snapshots with
+`npm run test-storybook-update-snapshots`.
 
 ## Start clan-app without process-compose
 
-
 1. **Navigate to the Webview UI Directory**
 
-   Go to the `clan-core/pkgs/clan-app/ui` directory and start the web server by executing:
+   Go to the `clan-core/pkgs/clan-app/ui` directory and start the web server by
+   executing:
 
    ```bash
    npm install
@@ -89,7 +96,8 @@ you will need to update the snapshots with `npm run test-storybook-update-snapsh
    ./bin/clan-app --debug --content-uri http://localhost:3000
    ```
 
-This will start the application in debug mode and link it to the web server running at `http://localhost:3000`.
+This will start the application in debug mode and link it to the web server
+running at `http://localhost:3000`.
 
 ### Debugging Style and Layout
 
@@ -110,10 +118,14 @@ $ ./pygdb.sh ./bin/clan-app  --content-uri http://localhost:3000/ --debug
 ```
 
 I recommend creating the file `.local.env` with the content:
+
 ```bash
 export WEBVIEW_LIB_DIR=$HOME/Projects/webview/build/core
 ```
-where `WEBVIEW_LIB_DIR` points to a local checkout of the webview lib source, that has been build by hand. The `.local.env` file will be automatically sourced if it exists and will be ignored by git.
+
+where `WEBVIEW_LIB_DIR` points to a local checkout of the webview lib source,
+that has been build by hand. The `.local.env` file will be automatically sourced
+if it exists and will be ignored by git.
 
 ### Profiling
 
@@ -122,4 +134,3 @@ To activate profiling you can run
 ```bash
 CLAN_CLI_PERF=1 ./bin/clan-app
 ```
-
