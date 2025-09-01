@@ -41,7 +41,7 @@ def vars_status(
     unfixed_secret_vars = []
     invalid_generators = []
 
-    generators = Generator.get_machine_generators([machine.name], machine.flake)
+    generators = Generator.get_machine_generators(machine.name, machine.flake)
     if generator_name:
         for generator in generators:
             if generator_name == generator.name:

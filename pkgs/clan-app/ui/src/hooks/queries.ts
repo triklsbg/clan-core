@@ -456,14 +456,12 @@ export const useMachineGenerators = (
     ],
     queryFn: async () => {
       const call = client.fetch("get_generators", {
-        machines: [
-          {
-            name: machineName,
-            flake: {
-              identifier: clanUri,
-            },
+        machine: {
+          name: machineName,
+          flake: {
+            identifier: clanUri,
           },
-        ],
+        },
         full_closure: true, // TODO: Make this configurable
         // TODO: Make this configurable
         include_previous_values: true,

@@ -56,7 +56,7 @@ class SecretStore(StoreBase):
         # no need to generate keys if we don't manage secrets
         from clan_cli.vars.generator import Generator  # noqa: PLC0415
 
-        vars_generators = Generator.get_machine_generators([machine], self.flake)
+        vars_generators = Generator.get_machine_generators(machine, self.flake)
         if not vars_generators:
             return
         has_secrets = False
@@ -143,7 +143,7 @@ class SecretStore(StoreBase):
         if generators is None:
             from clan_cli.vars.generator import Generator  # noqa: PLC0415
 
-            generators = Generator.get_machine_generators([machine], self.flake)
+            generators = Generator.get_machine_generators(machine, self.flake)
         file_found = False
         outdated = []
         for generator in generators:
@@ -220,7 +220,7 @@ class SecretStore(StoreBase):
     def populate_dir(self, machine: str, output_dir: Path, phases: list[str]) -> None:
         from clan_cli.vars.generator import Generator  # noqa: PLC0415
 
-        vars_generators = Generator.get_machine_generators([machine], self.flake)
+        vars_generators = Generator.get_machine_generators(machine, self.flake)
         if "users" in phases or "services" in phases:
             key_name = f"{machine}-age.key"
             if not has_secret(sops_secrets_folder(self.flake.path) / key_name):
@@ -356,7 +356,7 @@ class SecretStore(StoreBase):
         if generators is None:
             from clan_cli.vars.generator import Generator  # noqa: PLC0415
 
-            generators = Generator.get_machine_generators([machine], self.flake)
+            generators = Generator.get_machine_generators(machine, self.flake)
         file_found = False
         for generator in generators:
             for file in generator.files:

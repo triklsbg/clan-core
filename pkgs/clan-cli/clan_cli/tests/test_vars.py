@@ -862,7 +862,7 @@ def test_api_set_prompts(
 
     machine = Machine(name="my_machine", flake=Flake(str(flake.path)))
     generators = get_generators(
-        machines=[machine],
+        machine=machine,
         full_closure=True,
         include_previous_values=True,
     )
