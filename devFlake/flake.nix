@@ -7,7 +7,8 @@
   inputs.flake-utils.url = "github:numtide/flake-utils";
   inputs.flake-utils.inputs.systems.follows = "systems";
 
-  inputs.nuschtos.url = "github:NuschtOS/search";
+  # Using my fork till this is merged: https://github.com/NuschtOS/search/pull/255
+  inputs.nuschtos.url = "github:Qubasa/search";
   inputs.nuschtos.inputs.nixpkgs.follows = "nixpkgs-dev";
 
   inputs.treefmt-nix.url = "github:numtide/treefmt-nix";

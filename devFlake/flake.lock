@@ -107,15 +107,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1756738487,
-        "narHash": "sha256-8QX7Ab5CcICp7zktL47VQVS+QeaU4YDNAjzty7l7TQE=",
-        "owner": "NuschtOS",
+        "lastModified": 1757505024,
+        "narHash": "sha256-AI4TKqIcUobFVqWD0N+6CWlJC5VMK7+HFtKKKyojG74=",
+        "owner": "Qubasa",
         "repo": "search",
-        "rev": "5feeaeefb571e6ca2700888b944f436f7c05149b",
+        "rev": "ad978b39eba41d1cb5cf525fa146f91e6db2a895",
         "type": "github"
       },
       "original": {
-        "owner": "NuschtOS",
+        "owner": "Qubasa",
         "repo": "search",
         "type": "github"
       }
