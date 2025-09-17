@@ -1,6 +1,6 @@
 # How to add users
 
-!!! Note "Under construction"
+:::Note "Under construction"
 
 The users concept of clan is not done yet. This guide outlines some solutions from our community.
 Defining users can be done in many different ways. We want to highlight two approaches:
@@ -109,7 +109,7 @@ We can use this property of clan services to bind a nixosModule to the user, whi
 
 1. Type `path` or `string`: Must point to a separate file. Inlining a module is not possible
 
-!!! Note "This is inspiration"
+:::Note "This is inspiration"
     Our community might come up with better solutions soon.
     We are seeking contributions to improve this pattern if you have a nicer solution in mind.
 

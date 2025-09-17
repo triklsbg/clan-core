@@ -64,6 +64,7 @@ Just like with Nix you could specify a remote url or path to the flake containin
 
 `clan flakes create --template=github:owner/repo#foo`
 
-!!! Note "Implementation Note"
-    Not all features of Nix's attribute selection are currently matched.
-    There are minor differences in case of unexpected behavior please create an [issue](https://git.clan.lol/clan/clan-core/issues/new)
+:::note
+Not all features of Nix's attribute selection are currently matched.
+There are minor differences in case of unexpected behavior please create an [issue](https://git.clan.lol/clan/clan-core/issues/new)
+:::

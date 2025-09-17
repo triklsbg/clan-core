@@ -290,7 +290,7 @@ The following table shows the migration status of each deprecated clanModule:
 
 ---
 
-!!! Warning
+:::Warning
     * Old `clanModules` (`class = "nixos"`) are deprecated and will be removed in the near future.
     * `inventory.services` is no longer recommended; use `inventory.instances` instead.
     * Module authors should begin exporting service modules under the `clan.modules` attribute of their flake.

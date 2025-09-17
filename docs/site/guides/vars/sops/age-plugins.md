@@ -29,7 +29,7 @@ Below is a [list of popular `age` plugins](https://github.com/FiloSottile/awesom
 
 If you want to use `fido2 tokens` to encrypt your secret instead of the normal age secret key then you need to prefix your age secret key with the corresponding plugin name. In our case we want to use the `age-plugin-fido2-hmac` plugin so we replace `AGE-SECRET-KEY` with `AGE-PLUGIN-FIDO2-HMAC`.
 
-??? tip
+:::tip
     - On Linux the age secret key is located at `~/.config/sops/age/keys.txt`
     - On macOS it is located at `/Users/admin/Library/Application Support/sops/age/keys.txt`
 

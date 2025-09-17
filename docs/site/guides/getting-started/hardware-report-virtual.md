@@ -12,7 +12,7 @@ Now that you have created a machine, added some services, and set up secrets, th
 Clan supports any cloud machine if it is reachable via SSH and supports `kexec`.
 
 
-??? tip "NixOS can cause strange issues when booting in certain cloud environments."
+:::tip "NixOS can cause strange issues when booting in certain cloud environments."
     If on Linode: Make sure that the system uses "Direct Disk boot kernel" (found in the configuration panel)
 
 
@@ -26,5 +26,5 @@ clan machines install [MACHINE] \
   --target-host myuser@<IP>
 ```
 
-!!! Warning
+:::Warning
     After running the above command, be aware that the SSH login user changes from `myuser` to `root`. For subsequent SSH connections to the target machine, use `root` as the login user. This change occurs because the system switches to the NixOS kernel using `kexec`.

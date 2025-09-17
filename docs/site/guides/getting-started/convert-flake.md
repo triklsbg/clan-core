@@ -2,7 +2,7 @@
 
 This guide will help you convert your existing NixOS configurations into a Clan.
 
-!!! Warning
+:::Warning
     Migrating instead of starting new can be trickier and might lead to bugs or
     unexpected issues. We recommend reading the [Getting Started](./index.md) guide first.
 

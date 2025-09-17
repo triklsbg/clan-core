@@ -6,7 +6,7 @@ Clan automatically imports specific files from each machine directory and regist
 
 Every folder under `machines/{machineName}` is automatically registered as a Clan machine.
 
-!!! info "Files loaded automatically for each machine"
+:::info "Files loaded automatically for each machine"
 
 The following files are detected and imported for every Clan machine:
 

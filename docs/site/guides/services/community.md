@@ -145,7 +145,7 @@ Next we need to define the settings and the behavior of these distinct roles.
 
 ## Using values from a NixOS machine inside the module
 
-!!! Example "Experimental Status"
+:::Example "Experimental Status"
     This feature is experimental and should be used with care.
 
 Sometimes a settings value depends on something within a machines `config`.
@@ -174,7 +174,7 @@ The following example shows how to create a local instance of machine specific s
 }
 ```
 
-!!! Danger
+:::Danger
     `localSettings` are a local attribute. Other machines cannot access it.
     If calling extendSettings is done that doesn't change the original `settings` this means if a different machine tries to access i.e `roles.client.settings` it would *NOT* contain your changes.
 

@@ -12,7 +12,7 @@ In Clan Services are multi-Host & role-based:
 
 To learn more: [Guide about clanService](../inventory/clanServices.md)
 
-!!! Important
+:::Important
     It is recommended to add at least one networking service such as `zerotier` that allows to reach all your clan machines from your setup computer across the globe.
 
 ## Configure a Zerotier Network (recommended)

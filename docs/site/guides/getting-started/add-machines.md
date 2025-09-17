@@ -41,7 +41,7 @@ See the complete [list](../inventory/autoincludes.md) of auto-loaded files.
 
 ### Configuring a machine
 
-!!! Note
+:::Note
     The option: `inventory.machines.<name>` is used to define metadata about the machine
     That includes for example `deploy.targethost` `machineClass` or `tags`
 

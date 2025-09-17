@@ -22,7 +22,7 @@ nix flake check
 
 This command helps ensure that your system configuration is correct and free from errors.
 
-!!! Tip
+:::Tip
 
     You can integrate this step into your [Continuous Integration](https://en.wikipedia.org/wiki/Continuous_integration) workflow to ensure that only valid Nix configurations are merged into your codebase.
 

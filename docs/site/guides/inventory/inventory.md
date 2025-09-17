@@ -9,7 +9,7 @@ The inventory logic will automatically derive the modules and configurations to 
 
 The following tutorial will walk through setting up a Backup service where the terms `Service` and `Role` will become more clear.
 
-!!! example "Experimental status"
+:::example "Experimental status"
     The inventory implementation is not considered stable yet.
     We are actively soliciting feedback from users.
 
@@ -36,7 +36,7 @@ Each service can still be customized and configured according to the modules opt
 
 ### Setting up the Backup Service
 
-!!! Example "Borgbackup Example"
+:::Example "Borgbackup Example"
 
     To configure a service it needs to be added to the machine.
     It is required to assign the service (`borgbackup`) an arbitrary instance name. (`instance_1`)
@@ -64,7 +64,7 @@ The inventory allows machines to set Tags
 
 It is possible to add services to multiple machines via tags as shown
 
-!!! Example "Tags Example"
+:::Example "Tags Example"
 
     ```{.nix hl_lines="5 8 18"}
     {
@@ -93,11 +93,11 @@ It is possible to add services to multiple machines via tags as shown
 
 ### Multiple Service Instances
 
-!!! danger "Important"
+:::danger "Important"
     Not all modules implement support for multiple instances yet.
     Multiple instance usage could create complexity, refer to each modules documentation, for intended usage.
 
-!!! Example
+:::Example
 
     In this example `backup_server` has role `client` and `server` in different instances.
 

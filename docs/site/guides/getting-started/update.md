@@ -60,7 +60,7 @@ If the machine does not have enough resources to run the NixOS **evaluation** or
 it is also possible to specify a `buildHost` instead.
 During an update, clan will ssh into the `buildHost` and run `nixos-rebuild` from there.
 
-!!! Note
+:::Note
     The `buildHost` option should be set directly within your machine’s Nix configuration, **not** under `inventory.machines`.
 
 
@@ -89,7 +89,7 @@ clan machines update jon --build-host root@192.168.1.10
 clan machines update jon --build-host local
 ```
 
-!!! Note
+:::Note
     Make sure the CPU architecture of the `buildHost` matches that of the `targetHost`
 
     For example, if deploying to a macOS machine with an ARM64-Darwin architecture, you need a second macOS machine with the same architecture to build it.

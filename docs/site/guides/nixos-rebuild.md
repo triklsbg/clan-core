@@ -7,10 +7,10 @@ However, there are important considerations when using `nixos-rebuild` directly 
 
 ## Important Considerations
 
-!!! warning "Vars Must Be Uploaded First"
+:::warning "Vars Must Be Uploaded First"
     If your configuration uses clan vars, failing to run `clan vars upload` before `nixos-rebuild` will result in missing secrets and potentially broken services.
 
-!!! info "Build Host Configuration"
+:::info "Build Host Configuration"
     Clan automatically handles build host configuration based on your machine settings.
     When using `nixos-rebuild` manually, you need to specify `--build-host` and `--target-host` options yourself.
 

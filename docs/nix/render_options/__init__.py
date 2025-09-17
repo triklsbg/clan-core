@@ -34,7 +34,6 @@ from typing import Any
 from clan_lib.errors import ClanError
 from clan_lib.services.modules import (
     CategoryInfo,
-    ModuleManifest,
 )
 
 # Get environment variables
@@ -103,7 +102,7 @@ def render_option(
     read_only = option.get("readOnly")
 
     res = f"""
-{"#" * level} {sanitize(name) if short_head is None else sanitize(short_head)} {"{: #" + sanitize_anchor(name) + "}" if level > 1 else ""}
+{"#" * level} {sanitize(name) if short_head is None else sanitize(short_head)}
 
 """
 
@@ -130,14 +129,12 @@ def render_option(
         """
     example = option.get("example", {}).get("text")
     if example:
-        example_indented = join_lines_with_indentation(example.split("\n"))
         res += f"""
 
-???+ example
+```nix title="example"
+{example}
+```
 
-    ```nix
-{example_indented}
-    ```
 """
     if option.get("relatedPackages"):
         res += f"""
@@ -154,7 +151,7 @@ def render_option(
         source_path = source_path.split(",")[0]
 
         res += f"""
-:simple-git: Declared in: [{name}]({source_path})
+📃 Declared in: [{name}]({source_path})
 """
         res += "\n\n"
 
@@ -224,7 +221,7 @@ def produce_clan_core_docs() -> None:
         indexfile = f"{module_name}/index.md"
         core_outputs[indexfile] = module_header(module_name) + clan_core_descr
 
-        core_outputs[indexfile] += """!!! info "Submodules"\n"""
+        core_outputs[indexfile] += """:::note[Submodules]"\n"""
 
         for submodule_name, split_options in split.items():
             root = options_to_tree(split_options)
@@ -320,10 +317,11 @@ Each `clanService`:
 * Can define **roles** (e.g., `client`, `server`)
 * Uses **`inventory.instances`** to configure where and how it is deployed
 
-!!! Note
-    `clanServices` are part of Clan's next-generation service model and are intended to replace `clanModules`.
+:::note
+`clanServices` are part of Clan's next-generation service model and are intended to replace `clanModules`.
 
-    See [Migration Guide](../../guides/migrations/migrate-inventory-services.md) for help on migrating.
+See [Migration Guide](../../guides/migrations/migrate-inventory-services.md) for help on migrating.
+:::
 
 Learn how to use `clanServices` in practice in the [Using clanServices guide](../../guides/inventory/clanServices.md).
 """
@@ -339,15 +337,20 @@ Learn how to use `clanServices` in practice in the [Using clanServices guide](..
         if module_name in ["internet", "tor"]:
             continue
 
-        output = f"# {module_name}\n\n"
+        output = f"""---
+title: {module_name}
+description: {module_info["manifest"]["description"]}
+---
+
+"""
         # output += f"`clan.modules.{module_name}`\n"
         output += f"*{module_info['manifest']['description']}*\n"
 
         # output += "## Categories\n\n"
-        output += render_categories(
-            module_info["manifest"]["categories"],
-            ModuleManifest.categories_info(),
-        )
+        # output += render_categories(
+        #     module_info["manifest"]["categories"],
+        #     ModuleManifest.categories_info(),
+        # )
 
         output += f"{module_info['manifest']['readme']}\n"
 
@@ -417,10 +420,11 @@ This document describes the structure and configurable attributes of a `clan.ser
 
 Typically needed by module authors to define roles, behavior and metadata for distributed services.
 
-!!! Note
-    This is not a user-facing documentation, but rather meant as a reference for *module authors*
+:::note
+This is not a user-facing documentation, but rather meant as a reference for *module authors*
 
-    See: [clanService Authoring Guide](../../guides/services/community.md)
+See: [clanService Authoring Guide](../../guides/services/community.md)
+:::
 """
     # Inventory options are already included under the clan attribute
     # We just omitted them in the clan docs, because we want a separate output for the inventory model
