@@ -146,7 +146,7 @@ in
                 ];
               }
               ''
-                cp -r ${privateInputs.clan-core-for-checks} $out
+                cp -r ${self} $out
                 chmod -R +w $out
                 cp ${../flake.lock} $out/flake.lock
 
