@@ -23,7 +23,7 @@ class VarNotFoundError(ClanError):
 
 def get_machine_var(machine: Machine, var_id: str) -> Var:
     log.debug(f"getting var: {var_id} from machine: {machine.name}")
-    vars_ = get_machine_vars(machine)
+    vars_ = get_machine_vars(machine, single_machine_only=True)
     results = []
     for var in vars_:
         if var.id == var_id:
