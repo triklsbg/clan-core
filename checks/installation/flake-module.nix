@@ -28,7 +28,9 @@
     lib.map (
       system:
       lib.nameValuePair "test-install-machine-${system}" {
-        facter.reportPath = privateInputs.test-fixtures + /nixos-vm-facter-json/${system}.json;
+        facter.reportPath = "${
+          self.checks.${system}.clan-core-for-checks.testFixtures
+        }/nixos-vm-facter-json/${system}.json";
 
         fileSystems."/".device = lib.mkDefault "/dev/vda";
         boot.loader.grub.device = lib.mkDefault "/dev/vda";
@@ -161,6 +163,8 @@
               ]
               ++ builtins.map (i: i.outPath) (builtins.attrValues self.inputs)
               ++ builtins.map (i: i.outPath) (builtins.attrValues privateInputs)
+              ++ builtins.map (system: self.checks.${system}.clan-core-for-checks) config.systems
+              ++ builtins.map (system: self.checks.${system}.clan-core-for-checks.testFixtures) config.systems
             );
           };
         in

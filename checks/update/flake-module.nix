@@ -1,4 +1,9 @@
-{ self, privateInputs, ... }:
+{
+  config,
+  self,
+  privateInputs,
+  ...
+}:
 {
   # Machine for update test
   clan.machines.test-update-machine = {
@@ -116,7 +121,6 @@
                 closureInfo = pkgs.closureInfo {
                   rootPaths = [
                     self.packages.${pkgs.hostPlatform.system}.clan-cli
-                    self.checks.${pkgs.hostPlatform.system}.clan-core-for-checks
                     self.clanInternals.machines.${pkgs.hostPlatform.system}.test-update-machine.config.system.build.toplevel
                     pkgs.stdenv.drvPath
                     pkgs.bash.drvPath
@@ -124,7 +128,8 @@
                     pkgs.bubblewrap
                   ]
                   ++ builtins.map (i: i.outPath) (builtins.attrValues self.inputs)
-                  ++ builtins.map (i: i.outPath) (builtins.attrValues privateInputs);
+                  ++ builtins.map (i: i.outPath) (builtins.attrValues privateInputs)
+                  ++ builtins.map (system: self.checks.${system}.clan-core-for-checks) config.systems;
                 };
               in
               self.clanLib.test.containerTest {

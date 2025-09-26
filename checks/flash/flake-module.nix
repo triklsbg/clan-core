@@ -70,7 +70,8 @@
         self.nixosConfigurations."test-flash-machine-${pkgs.hostPlatform.system}".config.system.build.diskoScript.drvPath
       ]
       ++ builtins.map (i: i.outPath) (builtins.attrValues self.inputs)
-      ++ builtins.map (i: i.outPath) (builtins.attrValues privateInputs);
+      ++ builtins.map (i: i.outPath) (builtins.attrValues privateInputs)
+      ++ builtins.map (system: self.checks.${system}.clan-core-for-checks) config.systems;
       closureInfo = pkgs.closureInfo { rootPaths = dependencies; };
     in
     {

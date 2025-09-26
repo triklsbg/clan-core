@@ -137,14 +137,27 @@ in
         nixosTests
         // flakeOutputs
         // {
-          clan-core-for-checks = pkgs.runCommand "clan-core-for-checks" { } ''
-            cp -r ${privateInputs.clan-core-for-checks} $out
-            chmod -R +w $out
-            cp ${../flake.lock} $out/flake.lock
+          clan-core-for-checks =
+            pkgs.runCommand "clan-core-for-checks"
+              {
+                outputs = [
+                  "out"
+                  "testFixtures"
+                ];
+              }
+              ''
+                cp -r ${privateInputs.clan-core-for-checks} $out
+                chmod -R +w $out
+                cp ${../flake.lock} $out/flake.lock
 
-            # Create marker file to disable private flake loading in tests
-            touch $out/.skip-private-inputs
-          '';
+                ${lib.optionalString (privateInputs ? test-fixtures) ''
+                  cp -r ${privateInputs.test-fixtures} $testFixtures
+                  chmod -R +w $testFixtures
+                ''}
+
+                # Create marker file to disable private flake loading in tests
+                touch $out/.skip-private-inputs
+              '';
         };
       packages = lib.optionalAttrs (pkgs.stdenv.isLinux) {
         run-vm-test-offline = pkgs.callPackage ../pkgs/run-vm-test-offline { };
