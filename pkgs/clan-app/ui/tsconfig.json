@@ -15,7 +15,8 @@
     "allowJs": true,
     "isolatedModules": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@api/clan": ["./src/api/clan-call"]
     }
   }
 }
